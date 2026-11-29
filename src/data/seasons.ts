@@ -1,15 +1,12 @@
 export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
-export type SeasonMode = 'auto' | Season;
 export const seasonName: Record<Season, string> = {
   spring: 'Primavera',
   summer: 'Verano',
   autumn: 'Otoño',
   winter: 'Invierno',
 };
-export const seasonStorageKey = 'portfolio-season';
-
-export function isSeasonMode(value: unknown): value is SeasonMode {
-  return value === 'auto' || (typeof value === 'string' && Object.hasOwn(seasonName, value));
+export function isSeason(value: unknown): value is Season {
+  return typeof value === 'string' && Object.hasOwn(seasonName, value);
 }
 
 export const seasonCalendar = [

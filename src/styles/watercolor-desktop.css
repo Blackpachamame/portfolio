@@ -1,0 +1,291 @@
+.site-header__desktop-brand,
+.site-header__desktop-item,
+.watercolor-hero__download,
+.watercolor-hero__scroll,
+.watercolor-hero__season {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  html[data-watercolor-navigation] {
+    --watercolor-navbar-height: 66px;
+    --watercolor-paper: #fcf6f1;
+    --watercolor-ink: #293731;
+    --watercolor-accent: color-mix(in srgb, var(--color-accent) 38%, #243d35);
+    --watercolor-rule: color-mix(in srgb, var(--watercolor-accent) 26%, var(--watercolor-paper));
+    --watercolor-inset: clamp(28px, 3.3vw, 72px);
+    scroll-padding-block-start: var(--watercolor-navbar-height);
+  }
+
+  html[data-watercolor-navigation] :is(.watercolor-hero, .landing-section) {
+    scroll-margin-block-start: 0;
+  }
+
+  html[data-watercolor-navigation] .hero.watercolor-hero {
+    --paper: var(--watercolor-paper);
+    --paper-ink: var(--watercolor-ink);
+    --paper-accent: var(--watercolor-accent);
+    --board-width: min(78vw, max(22rem, calc((100svh - 94px) * 1.5)), 1400px);
+    /* Leave room for the registered Spring landscape above the canonical board. */
+    --board-top: max(12px, calc(var(--board-width) * 0.028));
+    position: relative;
+    display: block;
+    min-block-size: max(100svh, 368px);
+    padding: var(--board-top) 0 0;
+    overflow: visible;
+  }
+
+  html[data-watercolor-navigation] .watercolor-hero__stage {
+    width: var(--board-width);
+    margin-inline: auto;
+  }
+
+  html[data-watercolor-navigation] .watercolor-hero__identity,
+  .watercolor-hero__season {
+    position: absolute;
+    z-index: 5;
+    inset-block-start: clamp(24px, 4.8svh, 56px);
+  }
+
+  html[data-watercolor-navigation] .watercolor-hero__identity {
+    inset-inline-start: var(--watercolor-inset);
+    width: auto;
+    margin: 0;
+  }
+
+  html[data-watercolor-navigation] .watercolor-hero__title {
+    font-size: clamp(28px, 2.55vw, 46px);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+  }
+
+  html[data-watercolor-navigation] .watercolor-hero__role {
+    margin-block-start: 6px;
+    font-size: clamp(13px, 1.05vw, 17px);
+    font-weight: 500;
+    letter-spacing: 0.012em;
+  }
+
+  .watercolor-hero__season {
+    display: block;
+    inset-inline-end: var(--watercolor-inset);
+  }
+
+  html[data-watercolor-navigation] .watercolor-hero__anchor {
+    width: max-content;
+    min-width: 44px;
+    height: 44px;
+    padding: 0;
+    transform: translate(-6.5px, -50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  html[data-watercolor-navigation] .watercolor-hero__anchor[data-side='left'] {
+    flex-direction: row-reverse;
+    transform: translate(calc(-100% + 6.5px), -50%);
+  }
+
+  html[data-watercolor-navigation] .watercolor-hero__anchor::before {
+    flex: 0 0 13px;
+    width: 13px;
+    height: 13px;
+    border-width: 1px;
+    transition:
+      background-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  html[data-watercolor-navigation] .watercolor-hero__anchor span {
+    position: static;
+    border: 1px solid var(--watercolor-rule);
+    border-radius: 999px;
+    padding: 5px 11px;
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  html[data-watercolor-navigation] .watercolor-hero__anchor:is(:hover, :focus-visible)::before {
+    background: var(--paper-accent);
+    box-shadow:
+      0 0 0 2px var(--paper),
+      0 0 0 4px var(--watercolor-rule);
+  }
+
+  html[data-watercolor-navigation] .watercolor-hero__footer > div {
+    display: none;
+  }
+
+  html[data-watercolor-navigation] .watercolor-hero__cv {
+    position: absolute;
+    z-index: 5;
+    inset-block-start: calc(var(--board-top) + var(--board-width) * 0.59);
+    inset-inline-start: 50%;
+    transform: translate(-50%, -50%);
+    gap: 7px;
+    min-height: 40px;
+    padding: 8px 16px;
+    border-color: var(--watercolor-rule);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--paper-accent);
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  html[data-watercolor-navigation] .watercolor-hero__cv:hover {
+    border-color: var(--paper-accent);
+  }
+
+  html[data-watercolor-navigation] .watercolor-hero__download {
+    display: block;
+  }
+
+  html[data-watercolor-navigation] .watercolor-hero__scroll {
+    --link-resting-color: var(--paper-accent);
+    --link-hover-color: var(--paper-ink);
+    position: absolute;
+    inset-block-end: 16px;
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    display: block;
+    color: var(--paper-accent);
+    font-size: 0.75rem;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  html[data-watercolor-navigation] .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    border-color: var(--watercolor-rule);
+    background: var(--watercolor-paper);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-100%);
+    transition:
+      opacity 220ms ease,
+      transform 220ms ease;
+  }
+
+  html[data-watercolor-navigation] .site-header:is([inert], [data-contextual-visible]) {
+    visibility: visible;
+  }
+
+  html[data-watercolor-navigation] .site-header[data-contextual-visible] {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+  }
+
+  html[data-watercolor-navigation] .site-header__inner {
+    width: auto;
+    min-height: calc(var(--watercolor-navbar-height) - 1px);
+    margin-inline: var(--watercolor-inset);
+    grid-template-columns: 1fr auto 1fr;
+    padding-block: 0;
+  }
+
+  html[data-watercolor-navigation] :is(.site-header__brand, .site-header__social) {
+    display: none;
+  }
+
+  html[data-watercolor-navigation] .site-header__desktop-brand {
+    --link-resting-color: var(--watercolor-ink);
+    --link-hover-color: var(--watercolor-accent);
+    display: block;
+    width: fit-content;
+    color: var(--watercolor-ink);
+    font-size: 1rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  html[data-watercolor-navigation] .site-header__desktop-item {
+    display: list-item;
+  }
+
+  html[data-watercolor-navigation] .site-header__navigation a {
+    --link-resting-color: var(--watercolor-ink);
+    --link-hover-color: var(--watercolor-accent);
+    border-radius: 0;
+    color: var(--watercolor-ink);
+    font-size: 0.875rem;
+  }
+
+  html[data-watercolor-navigation]
+    .site-header
+    .site-header__navigation
+    a.site-header__contact-link {
+    --link-resting-color: var(--watercolor-ink);
+    --link-hover-color: var(--watercolor-accent);
+    color: var(--link-text-color, var(--watercolor-ink));
+    border: 0;
+    padding-inline: 0.35rem;
+    background: transparent;
+  }
+
+  html[data-watercolor-navigation] .site-header__navigation a[aria-current='location'] {
+    text-decoration: underline;
+    text-decoration-color: var(--watercolor-accent);
+    text-underline-offset: 0.4em;
+    text-decoration-thickness: 1px;
+  }
+
+  html[data-watercolor-navigation] :is(.site-header, .watercolor-hero__season) :focus-visible {
+    outline-color: var(--watercolor-accent);
+  }
+
+  html[data-watercolor-navigation] .site-header__season-trigger {
+    min-height: 40px;
+    color: var(--watercolor-ink);
+    font-size: 0.875rem;
+  }
+
+  html[data-watercolor-navigation] .site-header__season-icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  html[data-watercolor-navigation] .site-header__season-options {
+    inset-block-start: calc(100% + 6px);
+    border-color: var(--watercolor-rule);
+    border-radius: 12px;
+    background: var(--watercolor-paper);
+    box-shadow: 0 5px 15px rgb(41 55 49 / 9%);
+  }
+
+  html[data-watercolor-navigation] .site-header__season-option {
+    grid-template-columns: 24px 1fr 0.5rem;
+    border-radius: 8px;
+    color: var(--watercolor-ink);
+    font-size: 0.8125rem;
+  }
+
+  html[data-watercolor-navigation]
+    .site-header__season-option:is(:hover, [aria-selected='true'], [data-active]) {
+    background: color-mix(in srgb, var(--watercolor-accent) 9%, var(--watercolor-paper));
+  }
+
+  html[data-watercolor-navigation] .site-header__season-option[aria-disabled='true'] {
+    color: #626962;
+    background: transparent;
+  }
+
+  html[data-watercolor-navigation] .site-header__season-option[data-active] {
+    outline-color: var(--watercolor-accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html[data-watercolor-navigation] .site-header,
+    html[data-watercolor-navigation] .watercolor-hero__anchor::before {
+      transition-property: none;
+    }
+  }
+}

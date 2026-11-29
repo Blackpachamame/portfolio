@@ -1,6 +1,6 @@
 ---
 import socialPreview from '../assets/preview-portfolio.png';
-import { seasonCalendar, seasonStorageKey } from '../data/seasons';
+import { seasonCalendar } from '../data/seasons';
 import { siteInfo } from '../data/site';
 import '../styles/global.css';
 
@@ -16,29 +16,18 @@ const socialPreviewAlt = 'Portfolio de Marcos Travaglini, Frontend Developer';
 ---
 
 <!doctype html>
-<html lang="es" data-season="spring" data-season-mode="auto">
+<html lang="es" data-season="spring">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script is:inline define:vars={{ seasonCalendar, seasonStorageKey }}>
+    <script is:inline define:vars={{ seasonCalendar }}>
       const root = document.documentElement;
-      window.getPortfolioAutomaticSeason = () => {
-        const month = new Intl.DateTimeFormat('en-US', {
-          month: 'numeric',
-          timeZone: 'America/Argentina/Buenos_Aires',
-        }).format(new Date());
-        return seasonCalendar[Number(month) - 1];
-      };
-
-      let savedSeason;
-      try {
-        savedSeason = localStorage.getItem(seasonStorageKey);
-      } catch {}
-
-      const mode = seasonCalendar.includes(savedSeason) ? savedSeason : 'auto';
-      const season = mode === 'auto' ? window.getPortfolioAutomaticSeason() : mode;
-      window.portfolioSeasonInitial = { mode, season };
-      root.dataset.seasonMode = mode;
+      const month = new Intl.DateTimeFormat('en-US', {
+        month: 'numeric',
+        timeZone: 'America/Argentina/Buenos_Aires',
+      }).format(new Date());
+      const season = seasonCalendar[Number(month) - 1];
+      window.portfolioSeasonInitial = season;
       root.dataset.season = season;
       if (
         typeof window.CSS?.registerProperty === 'function' &&

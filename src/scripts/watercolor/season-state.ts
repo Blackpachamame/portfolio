@@ -1,10 +1,4 @@
-import {
-  isSeasonMode,
-  seasonName,
-  seasonStorageKey,
-  type Season,
-  type SeasonMode,
-} from '../../data/seasons';
+import { isSeason, seasonName, type Season } from '../../data/seasons';
 import { canonical } from './geometry';
 import type {
   Navigation,
@@ -16,19 +10,13 @@ import type {
 
 declare global {
   interface Window {
-    getPortfolioAutomaticSeason: () => Season;
-    portfolioSeasonInitial?: { mode: SeasonMode; season: Season };
+    portfolioSeasonInitial?: Season;
   }
 }
 
 const layers = ['landscape', 'ground', 'foliage'] as const;
 const seasons = Object.keys(seasonName) as Season[];
 type Engine = ReturnType<typeof seasonController>;
-
-interface State extends Navigation {
-  mode: SeasonMode;
-  calendar: Season;
-}
 
 function resting(season: Season): Navigation {
   return { phase: 'idle', confirmed: season, origin: season, destination: season, direction: 1 };
@@ -74,11 +62,7 @@ export function mountSeasonState() {
     });
   }
 
-  const calendar = () => window.getPortfolioAutomaticSeason();
-  const resolve = (mode: SeasonMode) => (mode === 'auto' ? calendar() : mode);
-  const initial = window.portfolioSeasonInitial ?? { mode: 'auto', season: calendar() };
-  let state: State = { ...resting(initial.season), mode: initial.mode, calendar: calendar() };
-  let confirmedMode = state.mode;
+  let state = resting(window.portfolioSeasonInitial ?? 'spring');
   let engine: Engine | undefined, loading: Promise<Engine | undefined> | undefined;
   let epoch = 0,
     selection = 0;
@@ -109,28 +93,14 @@ export function mountSeasonState() {
   }
 
   function renderStatus(text: string) {
-    root.dataset.season = state.confirmed;
-    root.dataset.seasonMode = state.mode;
+    root.dataset.season = state.destination;
     board!.dataset.seasonPhase = state.phase;
     message!.textContent = text;
     for (const notify of subscribers) notify();
   }
 
-  function store(mode: SeasonMode) {
-    try {
-      localStorage.setItem(seasonStorageKey, mode);
-    } catch {}
-  }
-
   function status(navigation: Navigation, text: string) {
-    state = { ...state, ...navigation, calendar: calendar() };
-    if (state.phase === 'idle') {
-      if (resolve(state.mode) !== state.confirmed) {
-        state.mode = resolve(confirmedMode) === state.confirmed ? confirmedMode : state.confirmed;
-        store(state.mode);
-      }
-      confirmedMode = state.mode;
-    }
+    state = navigation;
     renderStatus(text);
   }
 
@@ -156,22 +126,13 @@ export function mountSeasonState() {
     return loading;
   }
 
-  function canSelect(mode: SeasonMode) {
-    const target = resolve(mode);
+  function canSelect(target: Season) {
     return state.phase === 'idle' || target === state.destination || target === state.reverse;
   }
 
-  function choose(mode: unknown) {
-    if (suspended || !isSeasonMode(mode) || !canSelect(mode)) return false;
-    const target = resolve(mode);
-    state.mode = mode;
-    state.calendar = calendar();
-    store(mode);
-    if (target === state.destination) {
-      if (state.phase === 'idle') confirmedMode = mode;
-      renderStatus(message!.textContent ?? '');
-      return true;
-    }
+  function choose(target: unknown) {
+    if (suspended || !isSeason(target) || !canSelect(target)) return false;
+    if (target === state.destination) return true;
 
     const id = ++selection;
     const frame = frames.get(target)!;
@@ -196,26 +157,9 @@ export function mountSeasonState() {
         .then((controller) => {
           if (id === selection) void controller?.request(frame);
         })
-        .catch(async () => {
-          if (id !== selection) return;
-          try {
-            await Promise.all(
-              Object.values(frame.layers)
-                .filter((layer) => layer.src)
-                .map(({ src }) => {
-                  const image = new Image();
-                  image.src = src;
-                  return image.decode();
-                }),
-            );
-          } catch {
-            if (id === selection)
-              status(resting(state.confirmed), 'No se pudo cargar la estación.');
-            return;
-          }
-          if (id !== selection) return;
-          apply(frame);
-          status(resting(target), '');
+        .catch(() => {
+          if (id === selection)
+            status(resting(state.confirmed), 'No se pudo preparar la transición.');
         });
     }
     return true;
@@ -325,7 +269,7 @@ export function mountSeasonState() {
   return {
     choose,
     canSelect,
-    state: () => state as Readonly<State>,
+    state: (): Readonly<Navigation> => state,
     subscribe(notify: () => void) {
       subscribers.add(notify);
     },

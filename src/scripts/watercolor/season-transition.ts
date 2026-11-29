@@ -26,24 +26,46 @@ const maskOrigin: Record<Variable, Point> = {
 };
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const ease = (v: number) => v * v * (3 - 2 * v);
+const layerDuration = 950;
+const layerOverlap = 0.42;
 
 function planSeason(changing: readonly Variable[]) {
-  const duration = 1550;
-  const step = duration * (1 - 42 / 100);
+  const step = layerDuration * (1 - layerOverlap);
   const tracks = [...variable]
     .reverse()
     .filter((id) => changing.includes(id))
     .map((id, i) => ({
       id,
       start: i * step,
-      duration,
+      duration: layerDuration,
       mask: {
         origin: maskOrigin[id],
         seed: 34 + variable.indexOf(id) * 31,
         softness: clamp(0.25 + { landscape: 0.15, ground: 0.04, foliage: 0 }[id]),
       },
     }));
-  return { tracks, total: tracks.length ? duration + (tracks.length - 1) * step : 0 };
+  return { tracks, total: tracks.length ? layerDuration + (tracks.length - 1) * step : 0 };
+}
+
+function waitForPalettePaint() {
+  if (document.hidden) return Promise.resolve();
+  return new Promise<void>((resolve) => {
+    let frame = 0;
+    let timer = 0;
+    const finish = () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', finish);
+      resolve();
+    };
+    document.addEventListener('visibilitychange', finish, { once: true });
+    // Give the CSS transition a painted frame before synchronous mask generation.
+    frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        timer = window.setTimeout(finish, 0);
+      });
+    });
+  });
 }
 
 function visibleUrls(frame: SeasonFrame) {
@@ -321,7 +343,7 @@ export function seasonController(hooks: Hooks) {
     try {
       job.render(job.time);
     } catch {
-      commit(requested, 'Cambio estático aplicado.');
+      commit(confirmed, 'No se pudo dibujar la transición.');
       return;
     }
     if ((job.direction > 0 && job.time === job.plan.total) || (job.direction < 0 && job.time === 0))
@@ -365,6 +387,7 @@ export function seasonController(hooks: Hooks) {
     const sourceUrls = visibleUrls(source).filter((url) => url !== source.sharedSrc);
     const destinationUrls = visibleUrls(destination).filter((url) => url !== destination.sharedSrc);
     const animation = animate && !motion.matches && !document.hidden && changing.length > 0;
+    const palettePaint = animation ? waitForPalettePaint() : undefined;
     cache.protect([...sourceUrls, ...destinationUrls]);
     const decode = (urls: string[]) =>
       Promise.all(urls.map(async (src) => [src, await cache.decode(src)] as const));
@@ -383,8 +406,14 @@ export function seasonController(hooks: Hooks) {
     }
     const previous = await outgoing;
     if (token !== revision) return;
-    if (!previous || document.hidden) {
-      commit(destination, 'Cambio estático aplicado.');
+    if (!previous) {
+      commit(confirmed, 'No se pudo cargar la estación.');
+      return;
+    }
+    await palettePaint;
+    if (token !== revision) return;
+    if (motion.matches || document.hidden) {
+      commit(destination, '');
       return;
     }
     try {
@@ -399,7 +428,7 @@ export function seasonController(hooks: Hooks) {
         arrivals,
       );
     } catch {
-      commit(destination, 'Cambio estático aplicado.');
+      commit(confirmed, 'No se pudo preparar la transición.');
       return;
     }
     phase = 'animating';

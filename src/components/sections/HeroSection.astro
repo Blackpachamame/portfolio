@@ -7,6 +7,7 @@ import {
   watercolorTree,
 } from '../../data/watercolor';
 import '../../styles/watercolor-hero.css';
+import '../../styles/watercolor-desktop.css';
 
 const { width, height } = watercolorCanvas;
 const scenes = [
@@ -15,11 +16,18 @@ const scenes = [
 ] as const;
 ---
 
-<section id="inicio" class="hero watercolor-hero" aria-labelledby="hero-title" data-watercolor-hero>
+<section
+  id="inicio"
+  class="hero watercolor-hero"
+  aria-labelledby="hero-title"
+  tabindex="-1"
+  data-watercolor-hero>
   <div class="container watercolor-hero__identity">
-    <h1 id="hero-title" class="watercolor-hero__title">{heroContent.displayName}</h1>
+    <h1 id="hero-title" class="watercolor-hero__title" tabindex="-1">{heroContent.displayName}</h1>
     <p class="watercolor-hero__role">{siteInfo.role}</p>
   </div>
+
+  <div class="watercolor-hero__season" data-hero-season></div>
 
   <div class="watercolor-hero__stage" data-watercolor-stage>
     <div class="watercolor-hero__art" aria-hidden="true">
@@ -92,16 +100,33 @@ const scenes = [
         {heroContent.highlights.map((highlight) => <li>{highlight}</li>)}
       </ul>
     </div>
-    <a class="watercolor-hero__cv" href="/cv/Marcos-Travaglini-CV.pdf" download>Descargar CV</a>
+    <a class="watercolor-hero__cv" href="/cv/Marcos-Travaglini-CV.pdf" download>
+      <svg
+        class="watercolor-hero__download"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true">
+        <path d="M12 3v12m-4-4 4 4 4-4M5 15v5h14v-5"></path>
+      </svg>
+      Descargar CV
+    </a>
   </div>
+  <a class="watercolor-hero__scroll" href="#perfil">Desplazate para explorar ↓</a>
 </section>
 
 <script is:inline>
   {
     const hero = document.querySelector('[data-watercolor-hero]');
+    if (hero) document.documentElement.setAttribute('data-watercolor-navigation', '');
     const art = hero?.querySelector('[data-watercolor-live]');
     const tree = hero?.querySelector('[data-watercolor-tree]');
-    const initial = window.portfolioSeasonInitial?.season ?? 'spring';
+    const initial = window.portfolioSeasonInitial ?? 'spring';
 
     if (tree instanceof HTMLImageElement) {
       const hideTree = () => {

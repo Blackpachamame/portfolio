@@ -1,27 +1,23 @@
 ---
-import defaultIcon from '../../assets/icons/icon-default.webp';
 import autumnIcon from '../../assets/icons/icon-autumn.webp';
 import springIcon from '../../assets/icons/icon-spring.webp';
 import summerIcon from '../../assets/icons/icon-summer.webp';
 import winterIcon from '../../assets/icons/icon-winter.webp';
-import type { Season } from '../../data/seasons';
-import { headerContent, navigationLinks, socialLinks } from '../../data/site';
+import { seasonName, type Season } from '../../data/seasons';
+import { headerContent, heroContent, navigationLinks, socialLinks } from '../../data/site';
+import { watercolorAnchors } from '../../data/watercolor';
 
-type SeasonMode = 'auto' | Season;
-
-interface SeasonOption {
-  value: SeasonMode;
-  label: string;
-  icon: string;
-}
-
-const seasons: readonly SeasonOption[] = [
-  { value: 'auto', label: 'Automático', icon: defaultIcon.src },
-  { value: 'spring', label: 'Primavera', icon: springIcon.src },
-  { value: 'summer', label: 'Verano', icon: summerIcon.src },
-  { value: 'autumn', label: 'Otoño', icon: autumnIcon.src },
-  { value: 'winter', label: 'Invierno', icon: winterIcon.src },
-];
+const icons = {
+  spring: springIcon.src,
+  summer: summerIcon.src,
+  autumn: autumnIcon.src,
+  winter: winterIcon.src,
+} satisfies Record<Season, string>;
+const seasons = (Object.keys(icons) as Season[]).map((value) => ({
+  value,
+  label: seasonName[value],
+  icon: icons[value],
+}));
 ---
 
 <header class="site-header" data-at-hero>
@@ -33,16 +29,21 @@ const seasons: readonly SeasonOption[] = [
         <span>{headerContent.descriptor}</span>
       </span>
     </a>
+    <a class="site-header__desktop-brand" href="#inicio">{heroContent.displayName}</a>
 
     <nav class="site-header__nav" aria-label="Navegación principal">
       <ul class="site-header__navigation" role="list">
         {
-          navigationLinks.map((link) => (
-            <li>
+          watercolorAnchors.map(({ id, label }) => (
+            <li
+              class:list={[
+                !navigationLinks.some((link) => link.href === '#' + id) &&
+                  'site-header__desktop-item',
+              ]}>
               <a
-                class={link.href === '#contacto' ? 'site-header__contact-link' : undefined}
-                href={link.href}>
-                {link.label}
+                class={id === 'contacto' ? 'site-header__contact-link' : undefined}
+                href={'#' + id}>
+                {label}
               </a>
             </li>
           ))
@@ -54,11 +55,7 @@ const seasons: readonly SeasonOption[] = [
       <span class="visually-hidden" id="season-label">Estación</span>
       <!-- Keep the existing value/change contract with the Hero and ambient effects. -->
       <select id="season-selector" data-season-selector aria-labelledby="season-label" hidden>
-        {
-          seasons
-            .filter((season) => season.value !== 'auto')
-            .map((season) => <option value={season.value}>{season.label}</option>)
-        }
+        {seasons.map((season) => <option value={season.value}>{season.label}</option>)}
       </select>
       <button
         class="site-header__season-trigger"
@@ -73,13 +70,12 @@ const seasons: readonly SeasonOption[] = [
         <img
           class="site-header__season-icon"
           data-season-icon
-          src={defaultIcon.src}
           width="16"
           height="16"
           alt=""
           aria-hidden="true"
         />
-        <span data-season-value>{seasons[0].label}</span>
+        <span data-season-value></span>
         <span class="site-header__season-chevron" aria-hidden="true"></span>
       </button>
       <ul
@@ -97,13 +93,12 @@ const seasons: readonly SeasonOption[] = [
               class="site-header__season-option"
               id={'season-option-' + season.value}
               role="option"
-              aria-selected={season.value === 'auto' ? 'true' : 'false'}
+              aria-selected="false"
               data-season-option={season.value}
               data-icon={season.icon}
               data-label={season.label}>
               <img
                 class="site-header__season-icon"
-                src={season.icon}
                 width="16"
                 height="16"
                 alt=""
@@ -137,7 +132,7 @@ const seasons: readonly SeasonOption[] = [
 </header>
 
 <script>
-  import { isSeasonMode } from '../../data/seasons';
+  import { isSeason } from '../../data/seasons';
   import { mountSeasonState } from '../../scripts/watercolor/season-state';
 
   function initializeSeasonDropdown() {
@@ -155,12 +150,14 @@ const seasons: readonly SeasonOption[] = [
     if (!controller) return;
     const enabled = (option: HTMLLIElement) => {
       const value = option.dataset.seasonOption;
-      return isSeasonMode(value) && controller.canSelect(value);
+      return isSeason(value) && controller.canSelect(value);
     };
     const selectedIndex = () =>
       Math.max(
         0,
-        options.findIndex((option) => option.dataset.seasonOption === controller.state().mode),
+        options.findIndex(
+          (option) => option.dataset.seasonOption === controller.state().destination,
+        ),
       );
     let activeIndex = selectedIndex();
     let searchText = '';
@@ -210,6 +207,11 @@ const seasons: readonly SeasonOption[] = [
       searchText = '';
       trigger.focus({ preventScroll: true });
       const wasHidden = panel.hidden;
+      for (const option of options) {
+        const image = option.querySelector('img');
+        if (image && !image.hasAttribute('src') && option.dataset.icon)
+          image.src = option.dataset.icon;
+      }
       panel.hidden = false;
       // Establish the closed style before transitioning out of display:none.
       if (wasHidden) panel.getBoundingClientRect();
@@ -355,16 +357,90 @@ const seasons: readonly SeasonOption[] = [
     controller.subscribe(updateSelection);
     updateSelection();
     control.hidden = false;
+    return { control, trigger, closeDropdown };
   }
 
-  initializeSeasonDropdown();
+  const dropdown = initializeSeasonDropdown();
 
-  const hero = document.querySelector('.hero');
-  const header = document.querySelector('.site-header');
+  const hero = document.querySelector<HTMLElement>('[data-watercolor-hero]');
+  const header = document.querySelector<HTMLElement>('.site-header');
   if (hero && header) {
     new IntersectionObserver(
       ([entry]) => header.toggleAttribute('data-at-hero', entry.isIntersecting),
       { rootMargin: '-64px 0px 0px' },
     ).observe(hero);
+  }
+
+  const heroSeason = hero?.querySelector('[data-hero-season]');
+  const headerSeason = dropdown?.control.parentElement;
+  if (dropdown && hero && header && heroSeason && headerSeason) {
+    const { control, trigger, closeDropdown } = dropdown;
+    const desktop = matchMedia('(min-width: 64rem)');
+    const links = [...header.querySelectorAll<HTMLAnchorElement>('.site-header__nav a')];
+    const sections = links.map((link) => document.getElementById(link.hash.slice(1)));
+    const title = hero.querySelector<HTMLElement>('h1');
+    const headerAfter = control.nextElementSibling;
+    let frame = 0;
+    let activeSection = -1;
+
+    const updateContext = () => {
+      const wide = desktop.matches;
+      const headerEdge = header.offsetHeight + 1;
+      const inHero = wide && hero.getBoundingClientRect().bottom > headerEdge;
+      const focused = document.activeElement;
+      const focusedPicker = control.contains(focused);
+      const focusedHeader = header.contains(focused);
+      const destination = inHero ? heroSeason : headerSeason;
+      const moving = destination !== control.parentElement;
+
+      if (!inHero) {
+        header.toggleAttribute('data-contextual-visible', wide);
+        header.inert = false;
+      }
+      if (moving) {
+        closeDropdown();
+        destination.insertBefore(control, inHero ? null : headerAfter);
+      }
+      if (inHero) {
+        header.inert = true;
+        header.removeAttribute('data-contextual-visible');
+      }
+
+      if (moving && focusedPicker) trigger.focus({ preventScroll: true });
+      else if (inHero && focusedHeader) title?.focus({ preventScroll: true });
+
+      let active = -1;
+      if (wide && !inHero) {
+        const atEnd =
+          document.documentElement.scrollHeight - window.scrollY - window.innerHeight <= 2;
+        active = sections.findLastIndex(
+          (section) => section && (atEnd || section.getBoundingClientRect().top <= headerEdge + 32),
+        );
+      }
+      if (active !== activeSection) {
+        links[activeSection]?.removeAttribute('aria-current');
+        links[active]?.setAttribute('aria-current', 'location');
+        activeSection = active;
+      }
+    };
+
+    updateContext();
+    hero.addEventListener('focus', () => {
+      if (desktop.matches) title?.focus({ preventScroll: true });
+    });
+    desktop.addEventListener('change', updateContext);
+    window.addEventListener('pageshow', updateContext);
+    window.addEventListener('resize', updateContext);
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!desktop.matches || frame) return;
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          updateContext();
+        });
+      },
+      { passive: true },
+    );
   }
 </script>

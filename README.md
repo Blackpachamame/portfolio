@@ -97,10 +97,10 @@ El proyecto genera un sitio estático para Vercel. La URL de producción configu
 
 ## Prototipo de acuarela · E1 y E2
 
-Esta rama integra el Hero estático de acuarela. El calendario austral, la clave de localStorage
-**portfolio-season** y el selector del header siguen siendo los del portfolio. El script del head
-resuelve la estación antes de que el Hero copie su plantilla inerte. Solo el tronco y las capas
-seleccionadas generan solicitudes de arte para el Hero. El tronco tiene prioridad alta. Sin
+Esta rama integra el Hero de acuarela. El script del head resuelve la estación con el calendario
+austral y la hora de Buenos Aires antes de que el Hero copie su plantilla inerte. El selector muestra
+las cuatro estaciones y cualquier cambio manual dura hasta la próxima carga de la página. Solo el
+tronco y las capas seleccionadas generan solicitudes iniciales de arte. El tronco tiene prioridad alta. Sin
 JavaScript se muestra Primavera B, con los cinco enlaces y el CV operativos. Si falta una capa de
 arte, las otras capas y el espacio reservado siguen visibles.
 
@@ -111,19 +111,18 @@ importación en **src/data/watercolor.ts** por **tree-base-q95.webp** y reinici�
 recompilá. El build incorpora solo el tronco importado.
 
 La transición entre el papel claro y las secciones oscuras se deja visible para evaluar la unión.
-Quedan pendientes la revisión de densidad y etiquetas en mobile y el ajuste final de la
-composición. Los efectos previos y el motor de navegación pictórica se conservan en sus módulos,
+El diseño definitivo de mobile queda pendiente. Los efectos previos y el motor de navegación
+pictórica se conservan en sus módulos,
 fuera del montaje del prototipo.
 
 E2 incorpora la transición C · Escalonada del laboratorio. Canvas 2D sustituye temporalmente solo
-el follaje, el suelo y el paisaje. El controlador comparte el modo, la estación confirmada y el rumbo
-con el Hero y el selector. El tema del documento cambia al confirmar la escena. Durante la preparación
-y el pintado se pueden elegir el destino y el extremo que permite regresar. Automático se habilita si
-el calendario austral lo resuelve a uno de esos extremos. Escape cierra el selector abierto o cancela
-la transición si está cerrado.
+el follaje, el suelo y el paisaje. Cada capa dura 950 ms con un 42 % de solapamiento. Las tres capas
+completan el recorrido en 2052 ms, aparte de la preparación. El controlador distingue el destino
+aceptado de la escena confirmada. Durante la preparación y el pintado se pueden elegir el destino y
+el extremo que permite regresar. Escape cierra el selector abierto o cancela la transición si está cerrado.
 
-La escena se confirma sin animación con movimiento reducido, resize o un fallo de Canvas. Si la
-estación solicitada no se puede cargar, se recupera la confirmada. Una pestaña oculta pausa la
+La escena se confirma sin animación con movimiento reducido o resize. Una cancelación, un fallo de
+carga o un fallo de Canvas recuperan la escena y la paleta confirmadas. Una pestaña oculta pausa la
 animación en curso. La navegación HTML completa limpia las superficies y las cachés en `pagehide`.
 
 El motor se carga al elegir otra estación o en reposo tras el primer pintado. En reposo se decodifican,
@@ -158,11 +157,17 @@ Pillow 11.2.1 y libwebp 1.5.0, en modo sin pérdida.
 | D · Escarcha refinada | 680 840 | `b3824d3ad23d94f9e89bc4444dc040a4528bc6dfca2147f3d739ab86eef4494e` |
 | Snapped12             | 627 432 | `ab092ee981f03fe95dd2145ed175b2d3b7be806599e97be7022e2af74ab9988f` |
 
-Al confirmarse la escena, la paleta global se interpola durante 350 ms con `ease-in-out`.
+Al aceptar una estación, la paleta global comienza a interpolarse durante 350 ms con `ease-in-out`.
+El navegador puede pintar el cambio antes de construir las máscaras de Canvas.
 Los colores se definen en `src/styles/theme.css` y se heredan del documento. El hover de los
 enlaces conserva sus tiempos y mezcla los colores de la paleta que esté en uso en cada fotograma.
 El primer pintado usa la estación resuelta en el `head`. Con movimiento reducido o en navegadores
 sin soporte para la interpolación, el cambio cromático es inmediato.
+
+Desde 1024 px, el Hero ocupa la pantalla y el CV se centra al 88,5 % de la altura del tablero.
+El navbar de escritorio aparece al entrar en las secciones y señala la sección activa.
+El mismo combobox se mueve entre el Hero y el navbar, con la selección y el foco compartidos.
+Por debajo de ese ancho se conserva el layout anterior.
 
 Para revisar la rama en desarrollo ejecutá `bun run dev`. Para revisar el build local ejecutá
 `bun run build` y luego `bun run preview`.
