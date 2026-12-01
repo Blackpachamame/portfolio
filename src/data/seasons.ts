@@ -25,3 +25,4 @@ export const seasonCalendar = [
 ] as const satisfies readonly Season[];
 
 export const treeMedia = '(min-width: 1024px) and (min-height: 560px)';
+export const watercolorDesktopMedia = '(min-width: 64rem)';

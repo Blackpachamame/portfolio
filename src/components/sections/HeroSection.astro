@@ -1,19 +1,12 @@
 ---
+import { watercolorDesktopMedia } from '../../data/seasons';
 import { heroContent, siteInfo } from '../../data/site';
-import {
-  watercolorAnchors,
-  watercolorCanvas,
-  watercolorSeasons,
-  watercolorTree,
-} from '../../data/watercolor';
+import WatercolorStage from './WatercolorStage.astro';
 import '../../styles/watercolor-hero.css';
 import '../../styles/watercolor-desktop.css';
 
-const { width, height } = watercolorCanvas;
-const scenes = [
-  ...Object.entries(watercolorSeasons),
-  ['fallback', watercolorSeasons.spring],
-] as const;
+const cvUrl = '/cv/Marcos-Travaglini-CV.pdf';
+const [firstName, ...surname] = heroContent.displayName.split(' ');
 ---
 
 <section
@@ -23,73 +16,29 @@ const scenes = [
   tabindex="-1"
   data-watercolor-hero>
   <div class="container watercolor-hero__identity">
-    <h1 id="hero-title" class="watercolor-hero__title" tabindex="-1">{heroContent.displayName}</h1>
+    <h1 id="hero-title" class="watercolor-hero__title" tabindex="-1">
+      <span>{firstName}</span>
+      <span class="watercolor-hero__full-name">{heroContent.displayName}</span>
+      <span>{surname.join(' ')}</span>
+    </h1>
     <p class="watercolor-hero__role">{siteInfo.role}</p>
+    <div class="hero__inner conventional-hero">
+      <div class="hero__main">
+        <p class="hero__introduction">{heroContent.introduction}</p>
+        <a class="button-link" href={cvUrl} download>Descargar CV</a>
+      </div>
+      <aside class="hero__summary" aria-label="Resumen profesional">
+        <ul class="hero__highlights" aria-label="Información destacada" role="list">
+          {heroContent.highlights.map((highlight) => <li>{highlight}</li>)}
+        </ul>
+      </aside>
+    </div>
   </div>
 
   <div class="watercolor-hero__season" data-hero-season></div>
 
-  <div class="watercolor-hero__stage" data-watercolor-stage>
-    <div class="watercolor-hero__art" aria-hidden="true">
-      <img
-        class="watercolor-hero__layer"
-        data-watercolor-tree
-        data-layer="tree"
-        src={watercolorTree}
-        {width}
-        {height}
-        alt=""
-        fetchpriority="high"
-        decoding="async"
-      />
-      <div data-watercolor-live></div>
-      {
-        scenes.map(([name, layers]) => {
-          const Scene = name === 'fallback' ? 'noscript' : 'template';
-          return (
-            <Scene data-watercolor-season={name === 'fallback' ? undefined : name}>
-              {layers.map(({ id, src, x, y, scale }) => (
-                <img
-                  class="watercolor-hero__layer"
-                  data-layer={id}
-                  src={src || undefined}
-                  hidden={!src}
-                  data-x={x}
-                  data-y={y}
-                  data-scale={scale}
-                  {width}
-                  {height}
-                  alt=""
-                  decoding="async"
-                  style={{
-                    '--layer-x': (x / width) * 100 + '%',
-                    '--layer-y': (y / height) * 100 + '%',
-                    '--layer-right': (x / width + scale) * 100 + '%',
-                    '--layer-bottom': (y / height + scale) * 100 + '%',
-                    '--layer-scale': scale * 100 + '%',
-                  }}
-                />
-              ))}
-            </Scene>
-          );
-        })
-      }
-    </div>
-
-    <nav class="watercolor-hero__anchors" aria-label="Secciones del portfolio">
-      {
-        watercolorAnchors.map(({ id, label, x, y }) => (
-          <a
-            class="watercolor-hero__anchor"
-            data-side={x < width / 2 ? 'left' : 'right'}
-            href={'#' + id}
-            style={{ left: (x / width) * 100 + '%', top: (y / height) * 100 + '%' }}>
-            <span>{label}</span>
-          </a>
-        ))
-      }
-    </nav>
-  </div>
+  <template data-watercolor-board><WatercolorStage /></template>
+  <noscript class="watercolor-hero__fallback"><WatercolorStage fallback /></noscript>
 
   <p class="visually-hidden" role="status" data-watercolor-status></p>
 
@@ -100,7 +49,7 @@ const scenes = [
         {heroContent.highlights.map((highlight) => <li>{highlight}</li>)}
       </ul>
     </div>
-    <a class="watercolor-hero__cv" href="/cv/Marcos-Travaglini-CV.pdf" download>
+    <a class="watercolor-hero__cv" href={cvUrl} download>
       <svg
         class="watercolor-hero__download"
         width="16"
@@ -120,35 +69,27 @@ const scenes = [
   <a class="watercolor-hero__scroll" href="#perfil">Desplazate para explorar ↓</a>
 </section>
 
-<script is:inline>
-  {
-    const hero = document.querySelector('[data-watercolor-hero]');
-    if (hero) document.documentElement.setAttribute('data-watercolor-navigation', '');
-    const art = hero?.querySelector('[data-watercolor-live]');
-    const tree = hero?.querySelector('[data-watercolor-tree]');
-    const initial = window.portfolioSeasonInitial ?? 'spring';
-
-    if (tree instanceof HTMLImageElement) {
-      const hideTree = () => {
-        tree.hidden = true;
-      };
-      tree.addEventListener('error', hideTree, { once: true });
-      if (tree.complete && !tree.naturalWidth) hideTree();
-    }
-
-    if (hero && art) {
-      const template = [...hero.querySelectorAll('template[data-watercolor-season]')].find(
-        (node) => node.dataset.watercolorSeason === initial,
-      );
-      if (template) {
-        const scene = document.importNode(template.content, true);
-        for (const image of scene.querySelectorAll('img')) {
-          image.addEventListener('error', () => {
-            image.hidden = true;
-          });
-        }
-        art.replaceChildren(scene);
+<script is:inline define:vars={{ watercolorDesktopMedia }}>
+  const hero = document.querySelector('[data-watercolor-hero]');
+  const template = hero?.querySelector('template[data-watercolor-board]');
+  if (hero && template) {
+    document.documentElement.setAttribute('data-watercolor-navigation', '');
+    window.mountPortfolioWatercolor = (season) => {
+      if (!matchMedia(watercolorDesktopMedia).matches) return;
+      const existing = hero.querySelector('[data-watercolor-stage]');
+      if (existing) return existing;
+      const board = document.importNode(template.content.firstElementChild, true);
+      const scene = board.querySelector('template[data-watercolor-season="' + season + '"]');
+      const art = board.querySelector('[data-watercolor-live]');
+      art.append(document.importNode(scene.content, true));
+      for (const image of board.querySelectorAll('img')) {
+        image.addEventListener('error', () => {
+          image.hidden = true;
+        });
       }
-    }
+      template.before(board);
+      return board;
+    };
+    window.mountPortfolioWatercolor(window.portfolioSeasonInitial ?? 'spring');
   }
 </script>

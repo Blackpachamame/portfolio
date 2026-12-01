@@ -47,6 +47,9 @@ export function seasonImageCache() {
       return created.task;
     },
     clear() {
+      for (const { image, ready } of entries.values()) {
+        if (!ready) image.removeAttribute('src');
+      }
       protectedUrls.clear();
       entries.clear();
     },

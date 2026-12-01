@@ -1,0 +1,98 @@
+---
+import { watercolorDesktopMedia } from '../../data/seasons';
+import {
+  watercolorAnchors,
+  watercolorCanvas,
+  watercolorSeasons,
+  watercolorTree,
+} from '../../data/watercolor';
+
+interface Props {
+  fallback?: boolean;
+}
+
+const { fallback = false } = Astro.props;
+const { width, height } = watercolorCanvas;
+const treeAttributes = {
+  class: 'watercolor-hero__layer',
+  'data-watercolor-tree': '',
+  'data-layer': 'tree',
+  width,
+  height,
+  alt: '',
+  fetchpriority: 'high',
+  decoding: 'async',
+} as const;
+const sources = fallback
+  ? [['spring', watercolorSeasons.spring] as const]
+  : Object.entries(watercolorSeasons);
+---
+
+<div class="watercolor-hero__stage" data-watercolor-stage>
+  <div class="watercolor-hero__art" aria-hidden="true">
+    {
+      fallback ? (
+        <picture>
+          <source media={watercolorDesktopMedia} srcset={watercolorTree} />
+          <img {...treeAttributes} />
+        </picture>
+      ) : (
+        <>
+          <img {...treeAttributes} src={watercolorTree} />
+          <div data-watercolor-live />
+        </>
+      )
+    }
+    {
+      sources.map(([season, layers]) => {
+        const Scene = fallback ? 'div' : 'template';
+        return (
+          <Scene data-watercolor-season={season}>
+            {layers.map(({ id, src, x, y, scale }) => {
+              const attributes = {
+                class: 'watercolor-hero__layer',
+                'data-layer': id,
+                'data-x': x,
+                'data-y': y,
+                'data-scale': scale,
+                hidden: !src,
+                width,
+                height,
+                alt: '',
+                decoding: 'async',
+                style: {
+                  '--layer-x': (x / width) * 100 + '%',
+                  '--layer-y': (y / height) * 100 + '%',
+                  '--layer-right': (x / width + scale) * 100 + '%',
+                  '--layer-bottom': (y / height + scale) * 100 + '%',
+                  '--layer-scale': scale * 100 + '%',
+                },
+              } as const;
+              return fallback ? (
+                <picture>
+                  <source media={watercolorDesktopMedia} srcset={src} />
+                  <img {...attributes} />
+                </picture>
+              ) : (
+                <img {...attributes} src={src || undefined} />
+              );
+            })}
+          </Scene>
+        );
+      })
+    }
+  </div>
+  <nav class="watercolor-hero__anchors" aria-label="Secciones del portfolio">
+    {
+      watercolorAnchors.map(({ id, label, x, y }) => (
+        <a
+          class="watercolor-hero__anchor"
+          data-side={x < width / 2 ? 'left' : 'right'}
+          href={'#' + id}
+          style={{ left: (x / width) * 100 + '%', top: (y / height) * 100 + '%' }}>
+          <span>{label}</span>
+        </a>
+      ))
+    }
+  </nav>
+</div>

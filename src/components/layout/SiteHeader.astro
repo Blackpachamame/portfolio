@@ -132,7 +132,7 @@ const seasons = (Object.keys(icons) as Season[]).map((value) => ({
 </header>
 
 <script>
-  import { isSeason } from '../../data/seasons';
+  import { isSeason, watercolorDesktopMedia } from '../../data/seasons';
   import { mountSeasonState } from '../../scripts/watercolor/season-state';
 
   function initializeSeasonDropdown() {
@@ -375,7 +375,7 @@ const seasons = (Object.keys(icons) as Season[]).map((value) => ({
   const headerSeason = dropdown?.control.parentElement;
   if (dropdown && hero && header && heroSeason && headerSeason) {
     const { control, trigger, closeDropdown } = dropdown;
-    const desktop = matchMedia('(min-width: 64rem)');
+    const desktop = matchMedia(watercolorDesktopMedia);
     const links = [...header.querySelectorAll<HTMLAnchorElement>('.site-header__nav a')];
     const sections = links.map((link) => document.getElementById(link.hash.slice(1)));
     const title = hero.querySelector<HTMLElement>('h1');

@@ -1,4 +1,4 @@
-import { isSeason, seasonName, type Season } from '../../data/seasons';
+import { isSeason, seasonName, watercolorDesktopMedia, type Season } from '../../data/seasons';
 import { canonical } from './geometry';
 import type {
   Navigation,
@@ -11,6 +11,7 @@ import type {
 declare global {
   interface Window {
     portfolioSeasonInitial?: Season;
+    mountPortfolioWatercolor?: (season: Season) => HTMLElement | undefined;
   }
 }
 
@@ -22,13 +23,10 @@ function resting(season: Season): Navigation {
   return { phase: 'idle', confirmed: season, origin: season, destination: season, direction: 1 };
 }
 
-export function mountSeasonState() {
-  const root = document.documentElement;
-  const board = document.querySelector<HTMLElement>('[data-watercolor-stage]');
-  const live = board?.querySelector('[data-watercolor-live]');
-  const tree = board?.querySelector<HTMLImageElement>('[data-watercolor-tree]');
-  const message = document.querySelector<HTMLElement>('[data-watercolor-status]');
-  if (!board || !live || !tree || !message) return;
+function readScene(board: HTMLElement) {
+  const live = board.querySelector('[data-watercolor-live]');
+  const tree = board.querySelector<HTMLImageElement>('[data-watercolor-tree]');
+  if (!live || !tree) return;
 
   function layer<T extends ParentNode>(host: T, id: Variable) {
     return host.querySelector<HTMLImageElement>('img[data-layer=' + id + ']')!;
@@ -62,14 +60,6 @@ export function mountSeasonState() {
     });
   }
 
-  let state = resting(window.portfolioSeasonInitial ?? 'spring');
-  let engine: Engine | undefined, loading: Promise<Engine | undefined> | undefined;
-  let epoch = 0,
-    selection = 0;
-  let suspended = false;
-  let stopWarm: (() => void) | undefined;
-  const subscribers = new Set<() => void>();
-
   function applyLayer(id: Variable, visual: Visual) {
     const image = images[id];
     const x = visual.x / canonical.width;
@@ -92,9 +82,27 @@ export function mountSeasonState() {
     for (const id of layers) applyLayer(id, frame.layers[id]);
   }
 
+  return { board, images, frames, apply, applyLayer };
+}
+
+export function mountSeasonState() {
+  const root = document.documentElement;
+  const message = document.querySelector<HTMLElement>('[data-watercolor-status]');
+  if (!message) return;
+
+  const desktop = matchMedia(watercolorDesktopMedia);
+  let scene: ReturnType<typeof readScene>;
+  let state = resting(window.portfolioSeasonInitial ?? 'spring');
+  let engine: Engine | undefined, loading: Promise<Engine | undefined> | undefined;
+  let epoch = 0,
+    selection = 0;
+  let suspended = false;
+  let stopWarm: (() => void) | undefined;
+  const subscribers = new Set<() => void>();
+
   function renderStatus(text: string) {
     root.dataset.season = state.destination;
-    board!.dataset.seasonPhase = state.phase;
+    if (scene) scene.board.dataset.seasonPhase = state.phase;
     message!.textContent = text;
     for (const notify of subscribers) notify();
   }
@@ -106,16 +114,22 @@ export function mountSeasonState() {
 
   function getEngine() {
     if (engine) return Promise.resolve(engine);
+    const currentScene = scene;
+    if (!currentScene || !desktop.matches || suspended) return Promise.resolve(undefined);
     const generation = epoch;
     loading ??= import('./season-transition')
       .then(({ seasonController }) => {
-        if (suspended || generation !== epoch) return;
+        if (suspended || generation !== epoch || !desktop.matches) return;
         engine = seasonController({
-          board: board!,
-          images,
-          initial: frames.get(state.confirmed)!,
-          apply,
-          applyLayer,
+          board: currentScene.board,
+          images: currentScene.images,
+          initial: currentScene.frames.get(state.confirmed)!,
+          apply(frame) {
+            if (scene === currentScene) currentScene.apply(frame);
+          },
+          applyLayer(id, layer) {
+            if (scene === currentScene) currentScene.applyLayer(id, layer);
+          },
           status,
         });
         return engine;
@@ -131,11 +145,17 @@ export function mountSeasonState() {
   }
 
   function choose(target: unknown) {
-    if (suspended || !isSeason(target) || !canSelect(target)) return false;
+    if (suspended || !isSeason(target)) return false;
+    syncScene();
+    if (!canSelect(target)) return false;
     if (target === state.destination) return true;
+    if (!scene) {
+      status(resting(target), '');
+      return true;
+    }
 
     const id = ++selection;
-    const frame = frames.get(target)!;
+    const frame = scene.frames.get(target)!;
     stopWarm?.();
     if (engine) {
       void engine.request(frame);
@@ -166,10 +186,15 @@ export function mountSeasonState() {
   }
 
   function warm() {
-    if (!window.requestIdleCallback || matchMedia('(prefers-reduced-motion: reduce)').matches)
+    if (
+      !scene ||
+      !desktop.matches ||
+      !window.requestIdleCallback ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
       return;
     const start = state.confirmed;
-    const next = frames.get(seasons[(seasons.indexOf(start) + 1) % seasons.length]!)!;
+    const next = scene.frames.get(seasons[(seasons.indexOf(start) + 1) % seasons.length]!)!;
     let activity = performance.now(),
       idle = 0,
       retry = 0,
@@ -193,7 +218,12 @@ export function mountSeasonState() {
     function schedule() {
       if (signal.aborted) return;
       idle = window.requestIdleCallback(async (deadline) => {
-        if (state.confirmed !== start || state.phase !== 'idle') {
+        if (
+          signal.aborted ||
+          !desktop.matches ||
+          state.confirmed !== start ||
+          state.phase !== 'idle'
+        ) {
           stop();
           return;
         }
@@ -234,7 +264,43 @@ export function mountSeasonState() {
     else status(resting(state.confirmed), 'Cambio de estación cancelado.');
   }
 
+  function releaseEngine() {
+    ++epoch;
+    ++selection;
+    stopWarm?.();
+    stopWarm = undefined;
+    engine?.dispose();
+    engine = undefined;
+    loading = undefined;
+  }
+
   let interactionScope: AbortController | undefined;
+
+  function scheduleWarm() {
+    if (document.readyState === 'complete') warm();
+    else window.addEventListener('load', warm, { once: true, signal: interactionScope?.signal });
+  }
+
+  function syncScene() {
+    if (suspended) return;
+    if (desktop.matches) {
+      if (scene) return;
+      const board = window.mountPortfolioWatercolor?.(state.destination);
+      if (!board) return;
+      scene = readScene(board);
+      renderStatus('');
+      scheduleWarm();
+    } else if (scene) {
+      const board = scene.board;
+      const selected = state.destination;
+      scene = undefined;
+      releaseEngine();
+      board.remove();
+      for (const image of board.querySelectorAll('img')) image.removeAttribute('src');
+      status(resting(selected), '');
+    }
+  }
+
   function listen() {
     interactionScope = new AbortController();
     const { signal } = interactionScope;
@@ -245,26 +311,27 @@ export function mountSeasonState() {
       },
       { signal },
     );
-    if (document.readyState === 'complete') warm();
-    else window.addEventListener('load', warm, { once: true, signal });
+    desktop.addEventListener('change', syncScene, { signal });
+    // Run before the engine's resize listener can prepare a desktop scene on mobile.
+    window.addEventListener('resize', syncScene, { signal });
   }
   window.addEventListener('pagehide', () => {
     suspended = true;
-    ++epoch;
-    ++selection;
     interactionScope?.abort();
-    stopWarm?.();
-    engine?.dispose();
-    engine = undefined;
-    loading = undefined;
+    releaseEngine();
     status(resting(state.confirmed), '');
   });
   window.addEventListener('pageshow', (event) => {
     if (!event.persisted || !suspended) return;
     suspended = false;
     listen();
+    const previous = scene;
+    syncScene();
+    if (previous && scene === previous) scheduleWarm();
   });
+
   listen();
+  syncScene();
   renderStatus('');
   return {
     choose,

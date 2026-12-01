@@ -2,6 +2,19 @@
 .site-header[data-at-hero] .site-header__identity > :last-child {
   display: none;
 }
+
+.watercolor-hero__fallback:has(> [data-watercolor-stage]) {
+  display: contents;
+}
+
+.watercolor-hero .conventional-hero {
+  display: none;
+}
+
+.hero.watercolor-hero h1 .watercolor-hero__full-name {
+  display: none;
+}
+
 /* Paper belongs to this section. The header and the rest of the page keep their dark theme. */
 .hero.watercolor-hero {
   --paper: #fcf6f1;
@@ -204,5 +217,51 @@
 
   .watercolor-hero__anchor span {
     inset-inline-start: calc(100% - 4px);
+  }
+}
+
+@media (width < 64rem) {
+  .hero.watercolor-hero {
+    display: block;
+    padding-block: clamp(2rem, 5vw, 3.5rem) clamp(3rem, 6vw, 4rem);
+    color: var(--color-text);
+    background: var(--color-canvas);
+  }
+
+  .watercolor-hero
+    > :is(.watercolor-hero__stage, .watercolor-hero__footer, .watercolor-hero__fallback) {
+    display: none;
+  }
+
+  .watercolor-hero .conventional-hero {
+    display: grid;
+  }
+
+  .watercolor-hero .watercolor-hero__title {
+    margin-block-end: 0.5rem;
+    color: var(--color-text);
+  }
+
+  .watercolor-hero__role {
+    margin-block-end: 1rem;
+    color: var(--color-text-secondary);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+}
+
+@media (min-width: 64rem) {
+  .hero.watercolor-hero h1.watercolor-hero__title span {
+    display: none;
+    padding: 0;
+    color: inherit;
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+    -webkit-text-fill-color: currentColor;
+  }
+
+  .hero.watercolor-hero h1.watercolor-hero__title .watercolor-hero__full-name {
+    display: contents;
   }
 }

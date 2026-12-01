@@ -98,22 +98,22 @@ El proyecto genera un sitio estático para Vercel. La URL de producción configu
 ## Prototipo de acuarela · E1 y E2
 
 Esta rama integra el Hero de acuarela. El script del head resuelve la estación con el calendario
-austral y la hora de Buenos Aires antes de que el Hero copie su plantilla inerte. El selector muestra
-las cuatro estaciones y cualquier cambio manual dura hasta la próxima carga de la página. Solo el
-tronco y las capas seleccionadas generan solicitudes iniciales de arte. El tronco tiene prioridad alta. Sin
-JavaScript se muestra Primavera B, con los cinco enlaces y el CV operativos. Si falta una capa de
-arte, las otras capas y el espacio reservado siguen visibles.
+austral y la hora de Buenos Aires antes de montar el Hero de escritorio. El selector muestra
+las cuatro estaciones y cualquier cambio manual dura hasta la próxima carga de la página.
+En escritorio, solo el tronco y las capas seleccionadas generan solicitudes iniciales de arte.
+El tronco tiene prioridad alta. Sin JavaScript, el escritorio muestra Primavera B con los cinco
+enlaces y el CV operativos. Si falta una capa de arte, las otras capas y el espacio reservado
+siguen visibles.
 
-El encuadre 3:2 utiliza 1536 × 1024 como coordenadas y conserva el sangrado del paisaje. Los WebP de
+En escritorio, el encuadre 3:2 utiliza 1536 × 1024 como coordenadas y conserva el sangrado del paisaje. Los WebP de
 producción se emiten con hash mediante importaciones de URL, conservando los bytes aprobados. La
 referencia del tronco es **tree-base.webp** (sin pérdida). Para revisar Q95, cambiá esa única
 importación en **src/data/watercolor.ts** por **tree-base-q95.webp** y reiniciá el servidor o
 recompilá. El build incorpora solo el tronco importado.
 
 La transición entre el papel claro y las secciones oscuras se deja visible para evaluar la unión.
-El diseño definitivo de mobile queda pendiente. Los efectos previos y el motor de navegación
-pictórica se conservan en sus módulos,
-fuera del montaje del prototipo.
+Los efectos previos y el motor de navegación pictórica se conservan en sus módulos fuera del
+montaje del prototipo.
 
 E2 incorpora la transición C · Escalonada del laboratorio. Canvas 2D sustituye temporalmente solo
 el follaje, el suelo y el paisaje. Cada capa dura 950 ms con un 42 % de solapamiento. Las tres capas
@@ -125,7 +125,7 @@ La escena se confirma sin animación con movimiento reducido o resize. Una cance
 carga o un fallo de Canvas recuperan la escena y la paleta confirmadas. Una pestaña oculta pausa la
 animación en curso. La navegación HTML completa limpia las superficies y las cachés en `pagehide`.
 
-El motor se carga al elegir otra estación o en reposo tras el primer pintado. En reposo se decodifican,
+En escritorio, el motor se carga al elegir otra estación o en reposo tras el primer pintado. En reposo se decodifican,
 de a una y con prioridad baja, hasta tres imágenes de la estación siguiente. La elección temprana
 del template mantiene las solicitudes iniciales limitadas a la estación seleccionada y evita agregar
 precargas. Los campos se calculan bajo demanda. La caché retiene hasta seis campos y habitualmente
@@ -167,7 +167,11 @@ sin soporte para la interpolación, el cambio cromático es inmediato.
 Desde 1024 px, el Hero ocupa la pantalla y el CV se centra al 88,5 % de la altura del tablero.
 El navbar de escritorio aparece al entrar en las secciones y señala la sección activa.
 El mismo combobox se mueve entre el Hero y el navbar, con la selección y el foco compartidos.
-Por debajo de ese ancho se conserva el layout anterior.
+Por debajo de ese ancho, G2 recupera el Hero editorial anterior al árbol interactivo (referencia
+`1226b21`), con la identidad actual y el CV. El navbar móvil conserva su selector de cuatro
+estaciones y aplica solo la paleta. El tablero se mantiene en una plantilla inerte en móvil.
+Al cruzar el límite se conserva la estación seleccionada: al entrar en escritorio se monta su
+composición y al volver a móvil se liberan el tablero, las superficies y las cachés.
 
 Para revisar la rama en desarrollo ejecutá `bun run dev`. Para revisar el build local ejecutá
 `bun run build` y luego `bun run preview`.
