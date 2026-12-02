@@ -173,5 +173,25 @@ estaciones y aplica solo la paleta. El tablero se mantiene en una plantilla iner
 Al cruzar el límite se conserva la estación seleccionada: al entrar en escritorio se monta su
 composición y al volver a móvil se liberan el tablero, las superficies y las cachés.
 
+### Navegación pictórica en escritorio
+
+Los cinco hotspots usan la expansión de los experimentos 01–04 del laboratorio. La misma
+máscara retira el pigmento para revelar la sección. El nombre del navbar recupera el Hero
+con la contracción de la variante A, hacia la posición actual del hotspot de origen.
+
+| Recorrido       | Cobertura | Revelado |
+| --------------- | --------- | -------- |
+| Árbol → sección | 800 ms    | 550 ms   |
+| Sección → árbol | 650 ms    | 650 ms   |
+
+Los tiempos excluyen la preparación y el fotograma de cobertura opaca en el que cambia el
+scroll. Se usa el campo procedural de hasta 420 px, semilla 34 (35 al contraer), irregularidad
+0,62, suavidad 0,46 y grano 0,72. El pigmento de cada estación se mezcla con el papel al 28 %
+en la ida y al 16 % en el regreso.
+
+Los enlaces siguen siendo anclas HTML. Atrás y Adelante conservan el comportamiento normal
+del navegador. Escape cancela la transición y un cambio de tamaño completa el destino por
+la ruta directa. En móvil o con movimiento reducido, las anclas se recorren directamente.
+
 Para revisar la rama en desarrollo ejecutá `bun run dev`. Para revisar el build local ejecutá
 `bun run build` y luego `bun run preview`.

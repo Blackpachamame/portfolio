@@ -97,6 +97,7 @@ export function mountSeasonState() {
   let epoch = 0,
     selection = 0;
   let suspended = false;
+  let navigationLocked = false;
   let stopWarm: (() => void) | undefined;
   const subscribers = new Set<() => void>();
 
@@ -141,7 +142,10 @@ export function mountSeasonState() {
   }
 
   function canSelect(target: Season) {
-    return state.phase === 'idle' || target === state.destination || target === state.reverse;
+    return (
+      !navigationLocked &&
+      (state.phase === 'idle' || target === state.destination || target === state.reverse)
+    );
   }
 
   function choose(target: unknown) {
@@ -232,6 +236,7 @@ export function mountSeasonState() {
           !performance.getEntriesByName('first-contentful-paint').length;
         if (
           waitingForPaint ||
+          navigationLocked ||
           deadline.timeRemaining() < 8 ||
           document.hidden ||
           performance.now() - activity < 300
@@ -336,6 +341,10 @@ export function mountSeasonState() {
   return {
     choose,
     canSelect,
+    setNavigationLocked(locked: boolean) {
+      navigationLocked = locked;
+      for (const notify of subscribers) notify();
+    },
     state: (): Readonly<Navigation> => state,
     subscribe(notify: () => void) {
       subscribers.add(notify);
