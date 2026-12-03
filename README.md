@@ -12,8 +12,8 @@ formas de contacto. Prioriza claridad, responsive, accesibilidad, rendimiento y 
 El contenido está separado de la presentación mediante datos tipados, componentes Astro y estilos
 globales.
 
-La identidad visual combina una composición editorial en modo oscuro con acentos lavanda y
-detalles botánicos discretos.
+La identidad visual combina un Hero de acuarela sobre papel claro en escritorio con secciones
+editoriales oscuras. En mobile, el Hero convencional conserva la identidad y la paleta estacionales.
 
 ## Stack
 
@@ -25,7 +25,7 @@ detalles botánicos discretos.
 
 ## Características
 
-- Diseño responsive y exclusivamente oscuro.
+- Hero interactivo y navbar contextual en escritorio, con Hero y navbar convencionales en mobile.
 - HTML semántico, enlace para saltar al contenido y navegación accesible por teclado.
 - Estados de foco visibles y adaptación a `prefers-reduced-motion`.
 - Imágenes responsivas optimizadas mediante `astro:assets`.
@@ -95,7 +95,7 @@ tsconfig.json           # Configuración estricta de TypeScript
 El proyecto genera un sitio estático para Vercel. La URL de producción configurada en Astro es
 [marcostravaglini-portfolio.vercel.app](https://marcostravaglini-portfolio.vercel.app/).
 
-## Prototipo de acuarela · E1 y E2
+## Hero de acuarela y navegación estacional
 
 Esta rama integra el Hero de acuarela. El script del head resuelve la estación con el calendario
 austral y la hora de Buenos Aires antes de montar el Hero de escritorio. El selector muestra
@@ -111,9 +111,8 @@ referencia del tronco es **tree-base.webp** (sin pérdida). Para revisar Q95, ca
 importación en **src/data/watercolor.ts** por **tree-base-q95.webp** y reiniciá el servidor o
 recompilá. El build incorpora solo el tronco importado.
 
-La transición entre el papel claro y las secciones oscuras se deja visible para evaluar la unión.
-Los efectos previos y el motor de navegación pictórica se conservan en sus módulos fuera del
-montaje del prototipo.
+El Hero y el navbar contextual usan el papel claro `#fcf6f1`. Las secciones mantienen la
+composición oscura publicada. Los efectos ambientales se conservan en el código y están desactivados.
 
 E2 incorpora la transición C · Escalonada del laboratorio. Canvas 2D sustituye temporalmente solo
 el follaje, el suelo y el paisaje. Cada capa dura 950 ms con un 42 % de solapamiento. Las tres capas
@@ -132,7 +131,7 @@ precargas. Los campos se calculan bajo demanda. La caché retiene hasta seis cam
 hasta siete imágenes. Las capas visibles y las necesarias para la transición quedan protegidas.
 
 Elegí el follaje de Invierno con `winterFoliageVariant` en `src/data/watercolor.ts`.
-`snapped12-crown-v2` es la variante provisional y añade masas localizadas de nieve blanca
+`snapped12-crown-v2` es la variante aprobada y añade masas localizadas de nieve blanca
 y azulada a la horquilla central de Snapped12. `snapped12-crown` conserva la primera versión
 de nieve localizada, `snapped12` recupera la escarcha ajustada original, `frost` recupera
 D · Escarcha refinada, `bare` deja el árbol desnudo y `snow-v3` queda disponible como comparación.
@@ -195,3 +194,16 @@ la ruta directa. En móvil o con movimiento reducido, las anclas se recorren dir
 
 Para revisar la rama en desarrollo ejecutá `bun run dev`. Para revisar el build local ejecutá
 `bun run build` y luego `bun run preview`.
+
+## Fase I · Ramificaciones estacionales de las secciones
+
+- **Aprobado hasta H (`5eea875`).** Hero desktop de acuarela, Hero convencional mobile,
+  navbar según el viewport, cuatro estaciones sin «Automática», Invierno
+  `snapped12-crown-v2` y navegación pictórica en escritorio.
+- **I0 · Documentación.** Este README y AGENTS.md registran la dirección vigente.
+- **I1 · Candidatos.** Cinco ramificaciones del árbol canónico con sus cuatro follajes,
+  hoja comparativa y maquetas de Perfil y Proyectos. Las imágenes y los encuadres están
+  pendientes de revisión artística. [Recursos y generación](design/seasonal-branches/README.md)
+- **I2 · Pendiente.** La integración en las secciones se evalúa después de la aprobación
+  artística. La banda de 300–350 px y la rama de aproximadamente 560 px a 1440 px son
+  referencias de maqueta.

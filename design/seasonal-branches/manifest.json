@@ -1,0 +1,441 @@
+{
+  "tools": {
+    "python": "3.13.14",
+    "pillow": "11.2.1",
+    "libwebp": "1.5.0",
+    "bun": "1.4.2",
+    "prettier": "3.9.5"
+  },
+  "canonicalCanvas": [1536, 1024],
+  "sources": {
+    "tree-base.webp": {
+      "file": "src/assets/watercolor/tree-base.webp",
+      "transform": { "x": 0, "y": 0, "scale": 1 },
+      "bytes": 780950,
+      "sha256": "301b119b9df6088dce0d9a5ced250cc27f7c4b9c059c5f43ab8f076109f935b1"
+    },
+    "spring-foliage-v2.webp": {
+      "file": "src/assets/watercolor/spring-foliage-v2.webp",
+      "transform": { "x": 0, "y": 0, "scale": 1 },
+      "bytes": 518654,
+      "sha256": "233c8daea3f14fb84b4c95c43fecf71076daa044162803d061e36cce1732257f"
+    },
+    "summer-foliage.webp": {
+      "file": "src/assets/watercolor/summer-foliage.webp",
+      "transform": { "x": 0, "y": 0, "scale": 1 },
+      "bytes": 449268,
+      "sha256": "e16903128ffa9bc9b2ade756ef310028b3945fe03e300d861581b713aabbef05"
+    },
+    "autumn-foliage-v2.webp": {
+      "file": "src/assets/watercolor/autumn-foliage-v2.webp",
+      "transform": { "x": 0, "y": 0, "scale": 1 },
+      "bytes": 407712,
+      "sha256": "f3bfa376eb5d19f5d5808ffa8572912e2f3c44fde65b518f7f2c3326e4a695da"
+    },
+    "winter-foliage-snapped-12-crown-v2.webp": {
+      "file": "src/assets/watercolor/winter-foliage-snapped-12-crown-v2.webp",
+      "transform": { "x": 0, "y": 0, "scale": 1 },
+      "bytes": 640766,
+      "sha256": "fb9fc525d200c74363d580f0d6a0289fbe83d1e6ee7881ec6fb78f06061d94f3"
+    }
+  },
+  "maskFeatherRadiusPx": { "wood": 1.5, "foliage": 16, "debris": 6 },
+  "webp": { "lossless": true, "method": 6 },
+  "branches": {
+    "perfil": {
+      "geometry": {
+        "anchor": [413, 406],
+        "crop": [0, 120, 598, 482],
+        "side": "left",
+        "wood": [
+          [-20, 108],
+          [610, 128],
+          [620, 476],
+          [602, 481],
+          [555, 451],
+          [484, 463],
+          [388, 454],
+          [264, 415],
+          [60, 371],
+          [-20, 335]
+        ],
+        "foliage": [
+          [-20, 135],
+          [157, 128],
+          [276, 166],
+          [331, 213],
+          [352, 260],
+          [369, 315],
+          [422, 367],
+          [472, 373],
+          [522, 364],
+          [584, 385],
+          [622, 412],
+          [620, 476],
+          [578, 478],
+          [482, 461],
+          [377, 456],
+          [306, 435],
+          [232, 402],
+          [95, 396],
+          [-20, 365]
+        ],
+        "debris": { "spring": [[240, 414, 285, 459]], "autumn": [[272, 433, 335, 480]] }
+      },
+      "dimensions": [598, 362],
+      "horizontalMirror": true,
+      "woodEntryPixel": [0, 324],
+      "woodEntryAlpha128Span": [290, 358],
+      "woodRgbaSha256": "3ac2f7a34dd50557574c07f1e4df842e65b3f519c6edc3de70d2db2a29a01148",
+      "maskSha256": {
+        "wood": "7f6a7b3ac414157dadd6e608d263127bc11139173426fe68c9a9f3709a186d65",
+        "foliage": "fe4c6800148a9b90d2137dadf65c02f5c6b748e9669da55d5b84901348da47e8"
+      },
+      "variants": {
+        "spring": {
+          "file": "perfil-spring.webp",
+          "bytes": 190986,
+          "sha256": "ae6fab28de6b12ec15038030a6709d7ff9f0ac8dad62c8f15ca569bf27f8b69a",
+          "foliageMaskSha256": "1d65817460aa0e76e4e0b5660922bf1cd0393108fada7b75d31944d875843c9d"
+        },
+        "summer": {
+          "file": "perfil-summer.webp",
+          "bytes": 194366,
+          "sha256": "7a122d2f85f896b493718a77ddf3bccdf112075d6359fd062c3cbf58c5de8e26",
+          "foliageMaskSha256": "fe4c6800148a9b90d2137dadf65c02f5c6b748e9669da55d5b84901348da47e8"
+        },
+        "autumn": {
+          "file": "perfil-autumn.webp",
+          "bytes": 177302,
+          "sha256": "6fb732164cbc95f5cfeeb258eb12b2621dc9ff49d7e5e7955c279713ccf09cc9",
+          "foliageMaskSha256": "0f0231637a1834519f37e13f833baab8ec139faf12f52400c3c70b891d6e7c09"
+        },
+        "winter": {
+          "file": "perfil-winter.webp",
+          "bytes": 125954,
+          "sha256": "981e5319ccc57c87445ba392387d263d8d58156443afd613fdacd21cd692d446",
+          "foliageMaskSha256": "fe4c6800148a9b90d2137dadf65c02f5c6b748e9669da55d5b84901348da47e8"
+        }
+      }
+    },
+    "experiencia": {
+      "geometry": {
+        "anchor": [342, 553],
+        "crop": [0, 418, 620, 690],
+        "side": "left",
+        "wood": [
+          [-20, 430],
+          [326, 431],
+          [398, 492],
+          [504, 472],
+          [581, 489],
+          [640, 511],
+          [640, 599],
+          [357, 629],
+          [142, 635],
+          [-20, 590]
+        ],
+        "foliage": [
+          [-20, 459],
+          [125, 437],
+          [206, 422],
+          [273, 441],
+          [321, 471],
+          [364, 498],
+          [417, 494],
+          [470, 483],
+          [550, 485],
+          [637, 513],
+          [640, 576],
+          [565, 579],
+          [468, 565],
+          [418, 584],
+          [367, 614],
+          [311, 625],
+          [266, 649],
+          [194, 652],
+          [121, 636],
+          [55, 631],
+          [-20, 605]
+        ],
+        "debris": {
+          "spring": [[218, 635, 274, 687]],
+          "summer": [[240, 395, 308, 476]],
+          "autumn": [[178, 639, 235, 693]]
+        }
+      },
+      "dimensions": [620, 272],
+      "horizontalMirror": true,
+      "woodEntryPixel": [0, 113],
+      "woodEntryAlpha128Span": [85, 142],
+      "woodRgbaSha256": "00121d999ccb87d6ddd49b5dba4a586bf6082b51f1861a17f06380a90442b2f7",
+      "maskSha256": {
+        "wood": "f7cd7b9460b654b6fa48023dbc323f6457bb65d26cc3c6d53b6b4469a06dd755",
+        "foliage": "fadc591cfd0da512682aa45b7795a3df092ff351844fba32e704d1d1deae2df2"
+      },
+      "variants": {
+        "spring": {
+          "file": "experiencia-spring.webp",
+          "bytes": 148560,
+          "sha256": "f215bb9b734d86d6ce6be207630f3ff6525bcfa087caa950b41f2322a315972b",
+          "foliageMaskSha256": "3fa9fdcd035f0b97316472347d89253a8275c231fc575918ab83f1eea8844b9c"
+        },
+        "summer": {
+          "file": "experiencia-summer.webp",
+          "bytes": 140734,
+          "sha256": "7de797aeb6d5a727b77fee2df4ec5682a4b4ef055e8cc9fc43a3629a34266d35",
+          "foliageMaskSha256": "7abe1c28881bd0dde3afe8b067b7b3d8511ccab0dff924283c5f0b797b138af0"
+        },
+        "autumn": {
+          "file": "experiencia-autumn.webp",
+          "bytes": 116000,
+          "sha256": "deaca23a9eb0e6b8cee816073bb48d5b3d1b3fd0dc352bfc0aab01f8bc5d34ad",
+          "foliageMaskSha256": "8652f5ed6612af83e01925b3b0af7c13deb44268e8e3a34e6916f4a38ed93a7a"
+        },
+        "winter": {
+          "file": "experiencia-winter.webp",
+          "bytes": 80912,
+          "sha256": "861801fc33e424f4c05718518ab31fd8a8085171a5cba98101d6b98e380a4920",
+          "foliageMaskSha256": "fadc591cfd0da512682aa45b7795a3df092ff351844fba32e704d1d1deae2df2"
+        }
+      }
+    },
+    "proyectos": {
+      "geometry": {
+        "anchor": [978, 241],
+        "crop": [770, 0, 1480, 420],
+        "side": "right",
+        "wood": [
+          [745, 374],
+          [803, 335],
+          [895, 306],
+          [921, -15],
+          [1434, -18],
+          [1452, 166],
+          [1030, 242],
+          [978, 282],
+          [923, 338],
+          [872, 358],
+          [817, 376],
+          [771, 415],
+          [744, 429]
+        ],
+        "foliage": [
+          [746, 346],
+          [845, 289],
+          [871, 225],
+          [864, 165],
+          [887, 98],
+          [874, -18],
+          [1480, -18],
+          [1495, 192],
+          [1381, 234],
+          [1261, 219],
+          [1168, 241],
+          [1110, 281],
+          [1039, 306],
+          [979, 305],
+          [920, 337],
+          [843, 368],
+          [763, 418],
+          [746, 414]
+        ],
+        "debris": { "autumn": [[1126, 220, 1201, 267]] }
+      },
+      "dimensions": [710, 420],
+      "horizontalMirror": true,
+      "woodEntryPixel": [709, 389],
+      "woodEntryAlpha128Span": [363, 415],
+      "woodRgbaSha256": "28c914afd14f9f2287c61a403236e60f4c5ebcac2ac013409a1a053f89326b00",
+      "maskSha256": {
+        "wood": "b468bc6d71cad8f8d223b4844527fb340fb61e0422ab76b6e31524c0d66cdd25",
+        "foliage": "035a05e8b5965a6a72109799ccfe9244ab89efb46b64eadb2bd20cfc5afb889f"
+      },
+      "variants": {
+        "spring": {
+          "file": "proyectos-spring.webp",
+          "bytes": 263284,
+          "sha256": "24757024d8a3fe35a1ad61a7749cd20518c79dbb3158bc975ba34d65a39e2bca",
+          "foliageMaskSha256": "035a05e8b5965a6a72109799ccfe9244ab89efb46b64eadb2bd20cfc5afb889f"
+        },
+        "summer": {
+          "file": "proyectos-summer.webp",
+          "bytes": 236220,
+          "sha256": "d8be524e0db8901ab839b10d66f98b514652215672d1bb84b126111f2b6689aa",
+          "foliageMaskSha256": "035a05e8b5965a6a72109799ccfe9244ab89efb46b64eadb2bd20cfc5afb889f"
+        },
+        "autumn": {
+          "file": "proyectos-autumn.webp",
+          "bytes": 248058,
+          "sha256": "50d41413660831806db5b4fa641a8c49fe7eeb85bc4670e6c0542f887cc28740",
+          "foliageMaskSha256": "4fbcbe59df0048bac23d8e8c473c1d306d10adc4d1a04c473a71d70827e2a603"
+        },
+        "winter": {
+          "file": "proyectos-winter.webp",
+          "bytes": 142346,
+          "sha256": "6ab4f19243a1b644a2e71ddf85e240261e41783e1c106e00775311b8c3dc191f",
+          "foliageMaskSha256": "035a05e8b5965a6a72109799ccfe9244ab89efb46b64eadb2bd20cfc5afb889f"
+        }
+      }
+    },
+    "stack": {
+      "geometry": {
+        "anchor": [1006, 389],
+        "crop": [804, 244, 1536, 534],
+        "side": "right",
+        "wood": [
+          [783, 435],
+          [880, 413],
+          [952, 367],
+          [1041, 352],
+          [1165, 353],
+          [1295, 254],
+          [1555, 266],
+          [1555, 470],
+          [1070, 478],
+          [953, 474],
+          [801, 512],
+          [780, 518]
+        ],
+        "foliage": [
+          [784, 439],
+          [861, 420],
+          [897, 382],
+          [932, 348],
+          [1010, 319],
+          [1088, 320],
+          [1165, 329],
+          [1230, 296],
+          [1266, 244],
+          [1408, 244],
+          [1555, 280],
+          [1555, 466],
+          [1452, 509],
+          [1350, 487],
+          [1253, 469],
+          [1168, 470],
+          [1081, 459],
+          [1017, 463],
+          [925, 486],
+          [854, 494],
+          [784, 517]
+        ]
+      },
+      "dimensions": [732, 290],
+      "horizontalMirror": true,
+      "woodEntryPixel": [731, 239],
+      "woodEntryAlpha128Span": [212, 267],
+      "woodRgbaSha256": "c82f8b34ee17a5e75b088aa4d732aac5bfff883851ec1cb655b7d9cb734c94fd",
+      "maskSha256": {
+        "wood": "9a1eec17b8c7cf770b44e31457abb71b430e89b584956d2c77d25856063f624d",
+        "foliage": "a8d2784fb32c2a8822c59121dc1c5e067824ac688fc6ccef8c0c7cdb9886e50c"
+      },
+      "variants": {
+        "spring": {
+          "file": "stack-spring.webp",
+          "bytes": 211308,
+          "sha256": "fde1d31c411180b4a04e01fae1727c691e0e1bb8bdc04c88c52b529480a73336",
+          "foliageMaskSha256": "a8d2784fb32c2a8822c59121dc1c5e067824ac688fc6ccef8c0c7cdb9886e50c"
+        },
+        "summer": {
+          "file": "stack-summer.webp",
+          "bytes": 187124,
+          "sha256": "48d60b237bc67c13f4dd2a058bd9bb3c9a8c49d9dcbcae006b31ce5d401e6274",
+          "foliageMaskSha256": "a8d2784fb32c2a8822c59121dc1c5e067824ac688fc6ccef8c0c7cdb9886e50c"
+        },
+        "autumn": {
+          "file": "stack-autumn.webp",
+          "bytes": 175398,
+          "sha256": "dd1c6967616cabfe2067cb03cce3ca5c0e9fd3770207deccf9e2dfb15ecb4cd7",
+          "foliageMaskSha256": "a8d2784fb32c2a8822c59121dc1c5e067824ac688fc6ccef8c0c7cdb9886e50c"
+        },
+        "winter": {
+          "file": "stack-winter.webp",
+          "bytes": 122692,
+          "sha256": "863ff9495fc1ef7f73972755344c3c9d9fc5f2b797004e770012848da30d5f0f",
+          "foliageMaskSha256": "a8d2784fb32c2a8822c59121dc1c5e067824ac688fc6ccef8c0c7cdb9886e50c"
+        }
+      }
+    },
+    "contacto": {
+      "geometry": {
+        "anchor": [967, 574],
+        "crop": [805, 486, 1385, 708],
+        "side": "right",
+        "wood": [
+          [782, 593],
+          [868, 547],
+          [942, 526],
+          [1032, 541],
+          [1085, 540],
+          [1139, 502],
+          [1279, 505],
+          [1360, 553],
+          [1365, 653],
+          [1248, 687],
+          [1050, 675],
+          [904, 649],
+          [785, 670]
+        ],
+        "foliage": [
+          [782, 580],
+          [866, 557],
+          [934, 552],
+          [990, 542],
+          [1038, 552],
+          [1096, 539],
+          [1146, 497],
+          [1262, 502],
+          [1341, 550],
+          [1360, 584],
+          [1352, 630],
+          [1310, 661],
+          [1213, 675],
+          [1124, 685],
+          [1055, 661],
+          [981, 631],
+          [874, 627],
+          [784, 696]
+        ],
+        "debris": { "spring": [[1330, 515, 1390, 568]], "autumn": [[963, 484, 1033, 531]] }
+      },
+      "dimensions": [580, 222],
+      "horizontalMirror": true,
+      "woodEntryPixel": [579, 148],
+      "woodEntryAlpha128Span": [117, 179],
+      "woodRgbaSha256": "f8d87c3f431c6f78264f5cf91c45061b387cae76697319b7b670c253c3080ee0",
+      "maskSha256": {
+        "wood": "1b1efccbc00f12d6b41a25866d218b8d25435850731e8d2e7e3eff53145a37af",
+        "foliage": "b8f558b52fb60afd8d19656f7f058bf14cc994254f2f361497d04cc618187d8b"
+      },
+      "variants": {
+        "spring": {
+          "file": "contacto-spring.webp",
+          "bytes": 130026,
+          "sha256": "fdb5e37dcf4c94a1e87a51a9b94e95a3ed783a06e4841397870a9bf64bcd5a80",
+          "foliageMaskSha256": "7c8c2de6e602de837f5acba9b08715189d2ae811029e153e94ad28bfa83fc378"
+        },
+        "summer": {
+          "file": "contacto-summer.webp",
+          "bytes": 121074,
+          "sha256": "68297ce00a22ac127406a99b32457ff45cc16414058a339a27477c31d0bee3ed",
+          "foliageMaskSha256": "b8f558b52fb60afd8d19656f7f058bf14cc994254f2f361497d04cc618187d8b"
+        },
+        "autumn": {
+          "file": "contacto-autumn.webp",
+          "bytes": 88134,
+          "sha256": "97466126159762abdb02b48cf3992c6aa74721126e18ffb245ebc07d7317a5a5",
+          "foliageMaskSha256": "3d0688802b8c63bf5c8f02f3d9a2b5bb25f6e0ac8dfdcbc9e62feb6c673db2d1"
+        },
+        "winter": {
+          "file": "contacto-winter.webp",
+          "bytes": 80044,
+          "sha256": "a2b905504af04bc86c54c2a561bdb8958571a9fdb7ba25cd2b649a0d123f7ae6",
+          "foliageMaskSha256": "b8f558b52fb60afd8d19656f7f058bf14cc994254f2f361497d04cc618187d8b"
+        }
+      }
+    }
+  },
+  "bytesBySeason": { "spring": 944164, "summer": 879518, "autumn": 804892, "winter": 551948 },
+  "totalBytes": 3180522
+}

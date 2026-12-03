@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Comparación de las ramas estacionales</title>
+    <style>
+      @font-face {
+        font-family: Manrope;
+        src: url('../../src/assets/fonts/manrope-v20-latin-regular.woff2') format('woff2');
+      }
+
+      :root {
+        background: #fcf6f1;
+        color: #293731;
+        font-family: Manrope, sans-serif;
+      }
+
+      body {
+        max-width: 1600px;
+        margin: auto;
+        padding: 24px;
+      }
+
+      h1 {
+        margin: 0 0 20px;
+        font-size: 24px;
+      }
+
+      .table {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        min-width: 1000px;
+        table-layout: fixed;
+        border-collapse: collapse;
+      }
+
+      th {
+        padding: 9px;
+        text-align: left;
+      }
+
+      th:first-child {
+        width: 100px;
+      }
+
+      :is(td, tbody th) {
+        border: 1px solid #e5d8cd;
+      }
+
+      td {
+        padding: 0;
+      }
+
+      td img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Ramas estacionales</h1>
+    <div class="table">
+      <table aria-label="Cinco ramificaciones canónicas en las cuatro estaciones">
+        <thead>
+          <tr>
+            <th scope="col">Sección</th>
+            <th scope="col">Primavera</th>
+            <th scope="col">Verano</th>
+            <th scope="col">Otoño</th>
+            <th scope="col">Invierno</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <script>
+      const seasons = ['spring', 'summer', 'autumn', 'winter'];
+      const sections = [
+        ['perfil', 'Perfil', 598, 362],
+        ['experiencia', 'Experiencia', 620, 272],
+        ['proyectos', 'Proyectos', 710, 420],
+        ['stack', 'Stack', 732, 290],
+        ['contacto', 'Contacto', 580, 222],
+      ];
+      const body = document.querySelector('tbody');
+      for (const [id, name, width, height] of sections) {
+        const row = body.insertRow();
+        const heading = document.createElement('th');
+        heading.scope = 'row';
+        heading.textContent = name;
+        row.append(heading);
+        for (const season of seasons) {
+          const image = new Image(width, height);
+          image.src = `candidates/${id}-${season}.webp`;
+          image.alt = `Rama de ${name} en ${
+            {
+              spring: 'primavera',
+              summer: 'verano',
+              autumn: 'otoño',
+              winter: 'invierno',
+            }[season]
+          }`;
+          row.insertCell().append(image);
+        }
+      }
+    </script>
+  </body>
+</html>
