@@ -1,0 +1,57 @@
+.watercolor-section {
+  --watercolor-section-rule: #d4cbc2;
+  --watercolor-section-link: var(--watercolor-section-accent);
+  --watercolor-section-button-bg: var(--watercolor-section-accent);
+  --watercolor-section-button-text: var(--watercolor-paper);
+  --watercolor-section-heading: var(--watercolor-ink);
+  --watercolor-section-heading-size: clamp(2rem, 4.4vw, 3.05rem);
+  --watercolor-section-heading-weight: 600;
+  --watercolor-section-gap: clamp(1.75rem, 4vw, 3rem);
+  --link-resting-color: var(--watercolor-section-link);
+  --link-hover-color: var(--watercolor-ink);
+  color-scheme: light;
+  color: var(--watercolor-ink-secondary);
+  background: var(--watercolor-paper);
+  border-color: var(--watercolor-section-rule);
+}
+
+.watercolor-section ::selection {
+  color: var(--watercolor-ink);
+  background: var(--watercolor-section-surface);
+}
+
+.watercolor-section :focus-visible {
+  outline-color: var(--watercolor-section-accent);
+}
+
+.watercolor-section__index {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-block-end: 1rem;
+}
+
+.watercolor-section__index p {
+  margin: 0;
+  color: var(--watercolor-section-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+
+.watercolor-section__index::after {
+  width: clamp(3rem, 6vw, 5rem);
+  height: 1px;
+  background: var(--watercolor-section-accent);
+  content: '';
+}
+
+.watercolor-section__heading {
+  margin: 0;
+  color: var(--watercolor-section-heading);
+  font-size: var(--watercolor-section-heading-size);
+  font-weight: var(--watercolor-section-heading-weight);
+  letter-spacing: -0.045em;
+  line-height: 1.06;
+}

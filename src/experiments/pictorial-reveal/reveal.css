@@ -1,0 +1,91 @@
+@property --profile-lines-front {
+  syntax: '<length-percentage>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+.paint-controls {
+  position: fixed;
+  z-index: 100;
+  inset-inline-end: 1rem;
+  inset-block-end: 1rem;
+  max-inline-size: min(28rem, calc(100vw - 2rem));
+  max-block-size: calc(100dvh - 2rem);
+  overflow: auto;
+  border: 1px solid #c6b8ac;
+  border-radius: 0.5rem;
+  color-scheme: light;
+  color: #293731;
+  background: #fcf6f1;
+  font-size: 0.875rem;
+}
+
+.paint-controls summary {
+  padding: 0.55rem 0.85rem;
+  cursor: pointer;
+}
+
+.paint-controls__body {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.2rem 0.85rem 0.85rem;
+}
+
+.paint-controls__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.paint-controls :is(select, button) {
+  padding: 0.25rem 0.45rem;
+}
+
+.paint-controls :is(p, pre) {
+  margin: 0;
+}
+
+.paint-controls pre {
+  margin-block-end: 0.6rem;
+  white-space: pre-wrap;
+}
+
+html .paint-controls a {
+  text-decoration: underline;
+  --link-resting-color: #293731;
+  --link-hover-color: #315648;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-paint-ready][data-variant='D']
+    :is(
+      [data-paint='title'],
+      [data-paint='lead'],
+      [data-paint='copy'],
+      [data-paint='details']
+    )[data-paint-state='playing'] {
+    --ink-feather: var(--ink-line, 1lh);
+    mask: linear-gradient(
+      #000 calc(var(--profile-lines-front) - var(--ink-feather)),
+      transparent var(--profile-lines-front)
+    );
+    animation-name: profile-paint-lines;
+  }
+}
+
+@keyframes profile-paint-lines {
+  from {
+    --profile-lines-front: 0%;
+    filter: blur(0.8px);
+  }
+
+  50% {
+    filter: none;
+  }
+
+  to {
+    --profile-lines-front: calc(100% + var(--ink-feather));
+    filter: none;
+  }
+}

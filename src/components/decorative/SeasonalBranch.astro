@@ -1,0 +1,147 @@
+---
+import { watercolorDesktopMedia, type Season } from '../../data/seasons';
+
+interface Props {
+  sources: Record<Season, string>;
+  width: number;
+  height: number;
+  edge: 'start' | 'end';
+}
+
+const { sources, width, height, edge } = Astro.props;
+---
+
+<seasonal-branch
+  data-spring={sources.spring}
+  data-summer={sources.summer}
+  data-autumn={sources.autumn}
+  data-winter={sources.winter}
+  data-width={width}
+  data-height={height}
+  data-edge={edge}
+  style={{ '--branch-ratio': width + ' / ' + height }}
+  aria-hidden="true">
+  <noscript>
+    <picture>
+      <source media={watercolorDesktopMedia} srcset={sources.spring} />
+      <img width={width} height={height} alt="" />
+    </picture>
+  </noscript>
+</seasonal-branch>
+
+<style>
+  seasonal-branch {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    seasonal-branch {
+      position: absolute;
+      inset-block-start: 50%;
+      display: block;
+      inline-size: var(--watercolor-branch-width, auto);
+      block-size: var(--watercolor-branch-height, auto);
+      aspect-ratio: var(--branch-ratio);
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    seasonal-branch[data-edge='start'] {
+      inset-inline-start: 0;
+    }
+
+    seasonal-branch[data-edge='end'] {
+      inset-inline-end: 0;
+    }
+
+    seasonal-branch :global(img) {
+      width: 100%;
+      height: auto;
+    }
+  }
+</style>
+
+<script>
+  import { isSeason, watercolorDesktopMedia } from '../../data/seasons';
+
+  class SeasonalBranch extends HTMLElement {
+    private dispose?: () => void;
+
+    connectedCallback() {
+      const root = document.documentElement;
+      const desktop = matchMedia(watercolorDesktopMedia);
+      let requested: string | undefined;
+      let pending: HTMLImageElement | undefined;
+
+      const cancelPending = () => {
+        pending?.removeAttribute('src');
+        pending = undefined;
+      };
+
+      const update = () => {
+        const season = root.dataset.season;
+        if (!desktop.matches || !isSeason(season)) return;
+        const url = this.dataset[season];
+        if (!url || requested === url) return;
+        requested = url;
+        cancelPending();
+        const previous = this.querySelector('img');
+        if (previous?.getAttribute('src') === url) return;
+
+        const image = new Image(Number(this.dataset.width), Number(this.dataset.height));
+        image.alt = '';
+        image.decoding = 'async';
+        pending = image;
+        image.src = url;
+        void image.decode().then(
+          () => {
+            if (pending !== image || !desktop.matches || root.dataset.season !== season) return;
+            pending = undefined;
+            previous?.remove();
+            this.append(image);
+          },
+          () => {
+            if (pending === image) pending = undefined;
+          },
+        );
+      };
+
+      const seasonObserver = new MutationObserver(update);
+      const near = new IntersectionObserver(
+        (entries) => {
+          if (!desktop.matches || !entries.some((entry) => entry.isIntersecting)) return;
+          near.disconnect();
+          seasonObserver.observe(root, { attributes: true, attributeFilter: ['data-season'] });
+          update();
+        },
+        { rootMargin: '600px 0px' },
+      );
+
+      const reset = () => {
+        near.disconnect();
+        seasonObserver.disconnect();
+        cancelPending();
+        requested = undefined;
+        this.querySelector('img')?.remove();
+      };
+
+      const sync = () => {
+        reset();
+        if (desktop.matches) near.observe(this);
+      };
+
+      desktop.addEventListener('change', sync);
+      sync();
+      this.dispose = () => {
+        desktop.removeEventListener('change', sync);
+        reset();
+      };
+    }
+
+    disconnectedCallback() {
+      this.dispose?.();
+    }
+  }
+
+  customElements.define('seasonal-branch', SeasonalBranch);
+</script>

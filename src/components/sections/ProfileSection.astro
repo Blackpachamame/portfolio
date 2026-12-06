@@ -1,35 +1,78 @@
 ---
+import autumn from '../../assets/watercolor/sections/perfil-autumn.webp?url';
+import spring from '../../assets/watercolor/sections/perfil-spring.webp?url';
+import summer from '../../assets/watercolor/sections/perfil-summer.webp?url';
+import winter from '../../assets/watercolor/sections/perfil-winter.webp?url';
+import SeasonalBranch from '../../components/decorative/SeasonalBranch.astro';
 import { profileContent, profileDetails } from '../../data/site';
+import '../../styles/profile.css';
+import '../../styles/section-reveal.css';
+
+interface Props {
+  reference?: boolean;
+}
+const { reference = false } = Astro.props;
 ---
 
-<section id="perfil" class="profile-section landing-section" aria-labelledby="perfil-title">
-  <div class="profile-section__layout container">
-    <header class="profile-section__heading">
-      <div class="profile-section__index">
-        <p>{profileContent.eyebrow}</p>
-        <span aria-hidden="true"></span>
+<section
+  id="perfil"
+  class="landing-section watercolor-section paint-profile"
+  aria-labelledby="perfil-title"
+  data-variant="C"
+  data-profile-reveal={reference ? undefined : ''}>
+  <div class="paint-profile__branch" data-paint="branch">
+    <SeasonalBranch
+      sources={{ spring, summer, autumn, winter }}
+      width={598}
+      height={362}
+      edge="end"
+    />
+  </div>
+  <div class="container">
+    <div class="paint-profile__copy">
+      <div class="paint-profile__intro">
+        <div
+          class="paint-profile__wash paint-profile__wash--intro"
+          data-paint="pigment"
+          aria-hidden="true">
+        </div>
+        <header data-paint="title">
+          <div class="watercolor-section__index"><p>{profileContent.eyebrow}</p></div>
+          <h2 class="watercolor-section__heading" id="perfil-title" tabindex="-1">
+            {profileContent.title}
+          </h2>
+        </header>
       </div>
-      <h2 id="perfil-title">{profileContent.title}</h2>
-    </header>
-
-    <div class="profile-section__body">
-      <div class="profile-section__copy">
-        {profileContent.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
-      </div>
-    </div>
-
-    <dl class="profile-section__details">
       {
-        profileDetails.map((detail) => (
-          <div class="profile-section__detail">
-            <dt>{detail.label}</dt>
-            <dd>
-              <span>{detail.value}</span>
-              {detail.supportingText && <small>{detail.supportingText}</small>}
-            </dd>
-          </div>
+        profileContent.paragraphs.map((paragraph, index) => (
+          <p data-paint={index === 0 ? 'lead' : 'copy'}>{paragraph}</p>
         ))
       }
-    </dl>
+    </div>
+    <div class="paint-profile__facts">
+      <div
+        class="paint-profile__wash paint-profile__wash--facts"
+        data-paint="wash"
+        aria-hidden="true">
+      </div>
+      <div class="paint-profile__brush" data-paint="rule" aria-hidden="true"></div>
+      <dl data-paint="details">
+        {
+          profileDetails.map(({ label, value, supportingText }) => (
+            <div>
+              <dt>{label}</dt>
+              <dd>
+                {value}
+                {supportingText && <small>{supportingText}</small>}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
   </div>
 </section>
+
+<script>
+  import '../../scripts/watercolor/profile-reveal';
+</script>

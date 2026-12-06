@@ -12,8 +12,9 @@ formas de contacto. Prioriza claridad, responsive, accesibilidad, rendimiento y 
 El contenido está separado de la presentación mediante datos tipados, componentes Astro y estilos
 globales.
 
-La identidad visual combina un Hero de acuarela sobre papel claro en escritorio con secciones
-editoriales oscuras. En mobile, el Hero convencional conserva la identidad y la paleta estacionales.
+La identidad visual combina acuarela sobre papel claro en el Hero de escritorio y en Perfil,
+con tratamiento editorial oscuro en las demás secciones. En mobile, el Hero convencional
+conserva la identidad y la paleta estacionales.
 
 ## Stack
 
@@ -111,8 +112,8 @@ referencia del tronco es **tree-base.webp** (sin pérdida). Para revisar Q95, ca
 importación en **src/data/watercolor.ts** por **tree-base-q95.webp** y reiniciá el servidor o
 recompilá. El build incorpora solo el tronco importado.
 
-El Hero y el navbar contextual usan el papel claro `#fcf6f1`. Las secciones mantienen la
-composición oscura publicada. Los efectos ambientales se conservan en el código y están desactivados.
+El Hero de escritorio, el navbar contextual y Perfil usan el papel claro `#fcf6f1`. Los efectos
+ambientales se conservan en el código y están desactivados.
 
 E2 incorpora la transición C · Escalonada del laboratorio. Canvas 2D sustituye temporalmente solo
 el follaje, el suelo y el paisaje. Cada capa dura 950 ms con un 42 % de solapamiento. Las tres capas
@@ -174,7 +175,8 @@ composición y al volver a móvil se liberan el tablero, las superficies y las c
 
 ### Navegación pictórica en escritorio
 
-Los cinco hotspots usan la expansión de los experimentos 01–04 del laboratorio. La misma
+Los hotspots de Experiencia, Proyectos, Stack y Contacto usan la expansión de los
+experimentos 01–04 del laboratorio. La misma
 máscara retira el pigmento para revelar la sección. El nombre del navbar recupera el Hero
 con la contracción de la variante A, hacia la posición actual del hotspot de origen.
 
@@ -192,6 +194,9 @@ Los enlaces siguen siendo anclas HTML. Atrás y Adelante conservan el comportami
 del navegador. Escape cancela la transición y un cambio de tamaño completa el destino por
 la ruta directa. En móvil o con movimiento reducido, las anclas se recorren directamente.
 
+El hotspot y el enlace del navbar de Perfil usan un scroll cancelable de 680 ms en
+escritorio. El regreso desde Perfil usa scroll y descarta cualquier origen pictórico anterior.
+
 Para revisar la rama en desarrollo ejecutá `bun run dev`. Para revisar el build local ejecutá
 `bun run build` y luego `bun run preview`.
 
@@ -201,9 +206,45 @@ Para revisar la rama en desarrollo ejecutá `bun run dev`. Para revisar el build
   navbar según el viewport, cuatro estaciones sin «Automática», Invierno
   `snapped12-crown-v2` y navegación pictórica en escritorio.
 - **I0 · Documentación.** Este README y AGENTS.md registran la dirección vigente.
-- **I1 · Candidatos.** Cinco ramificaciones del árbol canónico con sus cuatro follajes,
-  hoja comparativa y maquetas de Perfil y Proyectos. Las imágenes y los encuadres están
-  pendientes de revisión artística. [Recursos y generación](design/seasonal-branches/README.md)
-- **I2 · Pendiente.** La integración en las secciones se evalúa después de la aprobación
-  artística. La banda de 300–350 px y la rama de aproximadamente 560 px a 1440 px son
-  referencias de maqueta.
+- **I1 · Arte aprobado (`4c8c0ad`).** Cinco ramificaciones del árbol canónico con cuatro
+  follajes cada una, hoja comparativa y maquetas de Perfil y Proyectos.
+  [Recursos y generación](design/seasonal-branches/README.md)
+- **I2 · Perfil sobre papel.** Numeración, título y párrafos comparten margen izquierdo.
+  La rama nace del margen derecho desde 1024 px y los detalles ocupan el ancho inferior.
+- **I3 · Floración elegida para Perfil.** En escritorio cada grupo se revela una vez al
+  entrar en pantalla. El pigmento crece desde varios centros antes de la tinta. Los bloques
+  que ya están a la vista al abrir un enlace directo se mantienen legibles. Mobile usa el
+  estado estático. La validación visual de la integración precede a cualquier ampliación.
+
+El sistema compartido combina la paleta de `theme.css` con la clase `.watercolor-section`.
+El acento y la superficie heredan la transición general de 350 ms en la raíz. El papel, la
+tipografía y el espaciado se aplican localmente a Perfil.
+
+`SeasonalBranch.astro` recibe cuatro URL y una geometría común. En escritorio empieza a preparar
+la variante activa cuando la ilustración se acerca al viewport. Observa la estación publicada
+por el controlador en `data-season` y cambia de imagen una vez decodificada. Si la carga falla,
+conserva la última variante visible. Los cuatro WebP se importan como URL con los bytes de I1.
+En mobile el componente queda inactivo. Sin JavaScript, el contenido sigue disponible y
+la rama de escritorio usa Primavera como respaldo.
+
+### Prueba de revelado pictórico en desarrollo
+
+Ejecutá `bun run dev` y abrí `http://localhost:4321/experimentos/revelado-perfil`.
+La prueba reutiliza el Hero, el navbar y la paleta del portfolio. Perfil coloca la rama a la
+derecha y conserva las aguadas y separadores de pigmento al terminar. La ruta se registra
+solo con el comando de desarrollo de Astro.
+
+Abrí **Prueba de revelado** para elegir la variante. **Repetir animación** vuelve a preparar los
+bloques sin cambiar la estación. **Mostrar estado final** salta al estado legible. El panel
+**Mediciones** muestra la última ejecución y exporta el historial de la sesión en JSON.
+Abrir la URL con `#perfil` muestra la composición completa. El hotspot del Hero y el enlace de
+Perfil del navbar usan un scroll cancelable de 680 ms.
+
+Las tres variantes usan máscaras CSS sobre el HTML y comparten el mismo estado final. A conserva
+el frente orgánico. En C, un atlas alfa de 48 fotogramas revela el pigmento desde tres centros
+escalonados. D conserva el pigmento orgánico de A y revela la tinta de arriba hacia abajo.
+Las cajas de máscara reservan espacio para los descendentes y acentos sin desplazar el texto.
+Las máscaras alfa de semilla fija se reproducen con
+`python src/experiments/pictorial-reveal/generate-masks.py` y Pillow. Las pausas entre tramos que
+entran al viewport quedan fuera de las mediciones. En movimiento reducido, o si el revelado
+no está disponible, Perfil se muestra completo.

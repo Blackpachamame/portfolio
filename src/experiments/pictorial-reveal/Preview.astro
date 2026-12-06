@@ -1,0 +1,57 @@
+---
+import SiteFooter from '../../components/layout/SiteFooter.astro';
+import SiteHeader from '../../components/layout/SiteHeader.astro';
+import ContactSection from '../../components/sections/ContactSection.astro';
+import ExperienceSection from '../../components/sections/ExperienceSection.astro';
+import HeroSection from '../../components/sections/HeroSection.astro';
+import ProfileSection from '../../components/sections/ProfileSection.astro';
+import ProjectsSection from '../../components/sections/ProjectsSection.astro';
+import SkillsSection from '../../components/sections/SkillsSection.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import './reveal.css';
+---
+
+<BaseLayout title="Revelado pictórico · Prueba de Perfil">
+  <SiteHeader />
+  <main id="contenido-principal">
+    <HeroSection />
+    <ProfileSection reference />
+    <ExperienceSection />
+    <ProjectsSection />
+    <SkillsSection />
+    <ContactSection />
+  </main>
+  <SiteFooter />
+  <aside class="paint-controls" aria-label="Prueba de revelado pictórico" hidden>
+    <details>
+      <summary>Prueba de revelado</summary>
+      <div class="paint-controls__body">
+        <label
+          >Variante
+          <select data-paint-variant>
+            <option value="A">A · Revelado orgánico</option>
+            <option value="C">C · Floración</option>
+            <option value="D">D · Por líneas</option>
+          </select>
+        </label>
+        <div class="paint-controls__actions">
+          <button type="button" data-paint-replay>Repetir animación</button>
+          <button type="button" data-paint-final>Mostrar estado final</button>
+          <a href="#inicio">Volver al Hero</a>
+        </div>
+        <p data-paint-status aria-live="polite">
+          Entrá a Perfil o repetí la animación para medirla.
+        </p>
+        <details>
+          <summary>Mediciones</summary>
+          <pre data-paint-metrics>Sin ejecuciones.</pre>
+          <button type="button" data-paint-export disabled>Exportar JSON</button>
+        </details>
+      </div>
+    </details>
+  </aside>
+</BaseLayout>
+
+<script>
+  import './reveal';
+</script>

@@ -9,8 +9,6 @@
 @media (min-width: 64rem) {
   html[data-watercolor-navigation] {
     --watercolor-navbar-height: 66px;
-    --watercolor-paper: #fcf6f1;
-    --watercolor-ink: #293731;
     --watercolor-accent: color-mix(in srgb, var(--color-accent) 38%, #243d35);
     --watercolor-rule: color-mix(in srgb, var(--watercolor-accent) 26%, var(--watercolor-paper));
     --watercolor-inset: clamp(28px, 3.3vw, 72px);

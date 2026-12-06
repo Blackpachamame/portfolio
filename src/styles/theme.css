@@ -88,7 +88,24 @@
   initial-value: #12131f;
 }
 
+@property --watercolor-section-accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #86546c;
+}
+
+@property --watercolor-section-surface {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f0e3e8;
+}
+
 :root {
+  --watercolor-paper: #fcf6f1;
+  --watercolor-ink: #293731;
+  --watercolor-ink-secondary: #626962;
+  --watercolor-section-accent: #86546c;
+  --watercolor-section-surface: #f0e3e8;
   color-scheme: dark;
   --color-canvas: #11121b;
   --color-surface: #171824;
@@ -113,6 +130,8 @@
 
 html[data-season='autumn'],
 [data-tree-scene='autumn'] {
+  --watercolor-section-accent: #945b39;
+  --watercolor-section-surface: #f2e6d7;
   --color-canvas: #151114;
   --color-surface: #1d171a;
   --color-surface-raised: #261e22;
@@ -150,6 +169,8 @@ html[data-season='spring'],
 
 html[data-season='summer'],
 [data-tree-scene='summer'] {
+  --watercolor-section-accent: #315648;
+  --watercolor-section-surface: #e8edde;
   --color-canvas: #0a1626;
   --color-surface: #111f30;
   --color-surface-raised: #192b3e;
@@ -169,6 +190,8 @@ html[data-season='summer'],
 
 html[data-season='winter'],
 [data-tree-scene='winter'] {
+  --watercolor-section-accent: #49667d;
+  --watercolor-section-surface: #e7ecf0;
   --color-canvas: #0d1318;
   --color-surface: #131b22;
   --color-surface-raised: #1a242d;
@@ -198,7 +221,8 @@ html {
       --color-canvas, --color-surface, --color-surface-raised, --color-border,
       --color-control-border, --color-text, --color-text-secondary, --color-text-muted,
       --color-accent, --color-accent-soft, --color-accent-secondary, --color-title-gradient-start,
-      --color-title-gradient-end, --color-environment-tint, --color-environment-base;
+      --color-title-gradient-end, --color-environment-tint, --color-environment-base,
+      --watercolor-section-accent, --watercolor-section-surface;
     transition-duration: var(--season-color-duration);
     transition-timing-function: var(--season-color-easing);
   }

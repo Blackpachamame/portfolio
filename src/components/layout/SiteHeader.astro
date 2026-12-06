@@ -133,6 +133,7 @@ const seasons = (Object.keys(icons) as Season[]).map((value) => ({
 
 <script>
   import { isSeason, watercolorDesktopMedia } from '../../data/seasons';
+  import { createSectionScroll } from '../../scripts/section-scroll';
   import { mountSeasonState } from '../../scripts/watercolor/season-state';
 
   function initializeSeasonDropdown() {
@@ -382,6 +383,8 @@ const seasons = (Object.keys(icons) as Season[]).map((value) => ({
     const headerAfter = control.nextElementSibling;
     let frame = 0;
     let activeSection = -1;
+    let lastHotspot: string | undefined;
+    const localProfile = sections.find((section) => section?.hasAttribute('data-profile-reveal'));
 
     const updateContext = () => {
       const wide = desktop.matches;
@@ -422,6 +425,7 @@ const seasons = (Object.keys(icons) as Season[]).map((value) => ({
         links[active]?.setAttribute('aria-current', 'location');
         activeSection = active;
       }
+      if (localProfile && sections[active] === localProfile) lastHotspot = undefined;
     };
 
     updateContext();
@@ -444,7 +448,8 @@ const seasons = (Object.keys(icons) as Season[]).map((value) => ({
     );
 
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    let lastHotspot: string | undefined;
+    const showProfile = () => localProfile?.dispatchEvent(new Event('paint:show'));
+    const sectionScroll = localProfile && createSectionScroll(showProfile);
     let activeTrip: AbortController | undefined;
     const findHotspot = (hash: string) =>
       [...hero.querySelectorAll<HTMLAnchorElement>('.watercolor-hero__anchor')].find(
@@ -464,18 +469,37 @@ const seasons = (Object.keys(icons) as Season[]).map((value) => ({
         return;
       const link = event.target.closest<HTMLAnchorElement>('a[href^="#"]');
       if (!link || link.target || link.hasAttribute('download')) return;
+      sectionScroll?.stop();
       if (activeTrip) {
         event.preventDefault();
+        return;
+      }
+      const hash = link.hash;
+      const target = document.getElementById(hash.slice(1));
+      const toProfile = !!localProfile && target === localProfile;
+      const fromProfile =
+        !!localProfile &&
+        hash === '#inicio' &&
+        (sections[activeSection] === localProfile || location.hash === '#perfil');
+      if (sectionScroll && target && (toProfile || fromProfile)) {
+        lastHotspot = undefined;
+        if (!desktop.matches) return;
+        event.preventDefault();
+        closeDropdown();
+        const keyboard = event.detail === 0;
+        if (keyboard && toProfile) showProfile();
+        sectionScroll.go(target, hash, keyboard, () => {
+          updateContext();
+          if (keyboard) target.querySelector<HTMLElement>('h1, h2')?.focus({ preventScroll: true });
+        });
         return;
       }
       if (!desktop.matches || reduced.matches || !hero.querySelector('[data-watercolor-stage]'))
         return;
 
-      const hash = link.hash;
       const outward = hero.contains(link) && link.matches('.watercolor-hero__anchor');
       const returning =
         hash === '#inicio' && link.matches('.site-header__desktop-brand') && !!lastHotspot;
-      const target = document.getElementById(hash.slice(1));
       if ((!outward && !returning) || !target) return;
       event.preventDefault();
       if (controller.state().phase !== 'idle') return;

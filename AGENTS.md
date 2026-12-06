@@ -600,11 +600,12 @@ No definir toda la dirección visual en una tarea de arquitectura o contenido.
 
 El diseño debe implementarse sección por sección.
 
-El Hero de escritorio y su navbar contextual usan acuarela sobre papel claro. Las secciones
-publicadas conservan su tratamiento oscuro hasta que se apruebe su rediseño. No implementar
+El Hero de escritorio, su navbar contextual y Perfil usan papel claro. Experiencia, Proyectos,
+Stack y Contacto conservan el tratamiento oscuro. No implementar
 un selector claro/oscuro ni variantes basadas en `prefers-color-scheme`.
 
-- Desde 1024 px, el Hero interactivo usa el árbol canónico, cinco hotspots y navegación
+- Desde 1024 px, el Hero interactivo usa el árbol canónico y cinco hotspots. Perfil usa
+  scroll cancelable y revelado local. Las otras cuatro secciones conservan la navegación
   pictórica de ida y regreso. El navbar contextual aparece al entrar en las secciones.
 - En mobile se conserva el Hero convencional con Descargar CV y el navbar habitual. El
   cambio estacional actualiza la paleta sin cargar arte de acuarela ni iniciar Canvas.
@@ -612,9 +613,10 @@ un selector claro/oscuro ni variantes basadas en `prefers-color-scheme`.
   calendario argentino y la elección manual vale hasta recargar. Invierno usa
   `snapped12-crown-v2`.
 - Los efectos ambientales siguen desactivados.
-- La Fase I prepara la decoración estacional de las secciones. I0 documenta lo aprobado,
-  I1 prepara candidatos para revisión artística e I2 queda pendiente de aprobación.
-  Consultar el README y `design/seasonal-branches/` antes de modificar esta dirección.
+- I0 e I1 están aprobadas. Perfil usa su rama aprobada a la derecha y la variante elegida
+  C · Floración. La ruta experimental sigue disponible en desarrollo. La integración en
+  las demás secciones queda pendiente de revisión visual. Consultar el README y
+  `design/seasonal-branches/` antes de modificar esta dirección.
 
 ---
 

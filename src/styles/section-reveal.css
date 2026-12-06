@@ -1,0 +1,67 @@
+@property --profile-paint-progress {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 100%;
+}
+
+/* Extend the mask past the glyph ink while keeping the line boxes fixed. */
+.paint-profile
+  :is([data-paint='title'], [data-paint='lead'], [data-paint='copy'], [data-paint='details']) {
+  --glyph-bleed: 0.5rem;
+  padding-block: var(--glyph-bleed);
+  margin-block: calc(-1 * var(--glyph-bleed));
+  /* Keep rasterization consistent when the animated mask is removed. */
+  transform: translateZ(0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-paint-ready] [data-paint-state='waiting'] {
+    mask-image: linear-gradient(transparent, transparent);
+  }
+
+  [data-paint-ready] [data-paint-state='playing'] {
+    --paint-sweep: linear-gradient(
+      90deg,
+      #000 calc(var(--profile-paint-progress) * 1.32 - 24%),
+      transparent calc(var(--profile-paint-progress) * 1.32 + 12%)
+    );
+    mask-image: url('../assets/watercolor/reveal/ink-edge.webp'), var(--paint-sweep);
+    mask-position:
+      calc(100% - var(--profile-paint-progress)) center,
+      center;
+    mask-size:
+      390% 100%,
+      100% 100%;
+    mask-repeat: no-repeat;
+    mask-composite: intersect;
+    animation: profile-paint-in var(--paint-duration) cubic-bezier(0.28, 0.12, 0.24, 1)
+      var(--paint-delay) both;
+  }
+
+  [data-paint-ready][data-variant='C']
+    :is(
+      [data-paint='pigment'],
+      [data-paint='branch'],
+      [data-paint='wash'],
+      [data-paint='rule']
+    )[data-paint-state='playing'] {
+    mask-image: url('../assets/watercolor/reveal/bloom-frames.webp');
+    mask-position: center var(--profile-paint-progress);
+    mask-size: 100% 4800%;
+    animation-timing-function: steps(47, end);
+  }
+
+  [data-paint-ready] [data-paint]:focus-within {
+    mask: none;
+  }
+}
+
+@keyframes profile-paint-in {
+  from {
+    --profile-paint-progress: 0%;
+  }
+
+  to {
+    --profile-paint-progress: 100%;
+  }
+}
