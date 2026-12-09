@@ -12,17 +12,68 @@ const limitedGroups = new Set([
 const activeContent = new Set<HTMLElement>();
 let masks: Promise<void> | undefined;
 let masksReady = false;
+const desktop = matchMedia(watercolorDesktopMedia);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+function canReveal() {
+  return (
+    desktop.matches &&
+    !reduced.matches &&
+    typeof CSS.registerProperty === 'function' &&
+    CSS.supports('mask-composite', 'intersect') &&
+    'IntersectionObserver' in window
+  );
+}
 
 function loadMasks() {
-  masks ??= prepareMasks().then(() => {
-    masksReady = true;
-  });
+  masks ??= prepareMasks().then(
+    () => {
+      masksReady = true;
+    },
+    (error: unknown) => {
+      masks = undefined;
+      throw error;
+    },
+  );
   return masks;
 }
 
+export function prepareSectionReplay(section: HTMLElement, signal: AbortSignal) {
+  const arm = () => {
+    if (!signal.aborted) section.dispatchEvent(new Event('paint:replay'));
+  };
+  if (!canReveal()) {
+    arm();
+    return;
+  }
+
+  const branch = section.querySelector<HTMLElement & { prepare?: () => Promise<void> | undefined }>(
+    'seasonal-branch',
+  );
+  const loading = branch?.prepare?.();
+  if (masksReady && !loading) {
+    arm();
+    return;
+  }
+
+  // Stay on the Hero while decoding. Move even on slow or failed requests.
+  return new Promise<void>((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      signal.removeEventListener('abort', finish);
+      arm();
+      resolve();
+    };
+    const timer = window.setTimeout(finish, 320);
+    signal.addEventListener('abort', finish, { once: true });
+    void Promise.allSettled([loadMasks(), loading]).then(finish);
+  });
+}
+
 export function mountSectionReveal(section: HTMLElement) {
-  const desktop = matchMedia(watercolorDesktopMedia);
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const groups = [...section.querySelectorAll<HTMLElement>('[data-paint]')];
   const observers: IntersectionObserver[] = [];
   const playing = new Map<HTMLElement, number>();
@@ -45,14 +96,7 @@ export function mountSectionReveal(section: HTMLElement) {
   section.addEventListener('paint:show', show);
   section.addEventListener('paint:replay', () => {
     show();
-    if (canReveal()) {
-      // Hide offscreen groups before scrolling, even if image decoding is still underway.
-      arm();
-      const replay = cycle;
-      void loadMasks().catch(() => {
-        if (cycle === replay) show();
-      });
-    }
+    if (canReveal() && masksReady) arm();
   });
   section.addEventListener('focusin', (event) => {
     if (event.target !== section) show();
@@ -86,16 +130,6 @@ export function mountSectionReveal(section: HTMLElement) {
     if (targetsSection()) show();
   });
   reduced.addEventListener('change', show);
-
-  function canReveal() {
-    return (
-      desktop.matches &&
-      !reduced.matches &&
-      typeof CSS.registerProperty === 'function' &&
-      CSS.supports('mask-composite', 'intersect') &&
-      'IntersectionObserver' in window
-    );
-  }
 
   function arm() {
     const armed = cycle;

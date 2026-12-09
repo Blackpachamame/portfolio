@@ -605,14 +605,16 @@ estacionales. Los encabezados se alinean al margen izquierdo del contenido y las
 ramas de escritorio nacen del margen derecho. El Footer usa papel y un separador discreto.
 
 - Desde 1024 px, el Hero interactivo usa el árbol canónico y cinco hotspots. Los hotspots
-  y enlaces del navbar comparten scroll cancelable de 680 ms y revelado local. El nombre
-  del navbar regresa al Hero. El navbar contextual aparece al entrar en las secciones.
+  saltan al destino y reproducen Floración. El navbar y el regreso al Hero conservan
+  el scroll cancelable de 680 ms con puntero. El navbar contextual aparece al entrar en las secciones.
   La cortina de navegación se retiró de producción y su implementación queda como referencia.
 - Por debajo de 1024 px se conserva el Hero convencional con Descargar CV y el navbar habitual.
   El cambio estacional actualiza la paleta sin cargar el árbol ni las ramas laterales,
   inicializar Canvas o requerir revelado pictórico.
 - El selector compartido ofrece Primavera, Verano, Otoño e Invierno. Se inicializa por el
-  calendario argentino y la elección manual vale hasta recargar. Invierno usa
+  calendario austral convencional en `America/Argentina/Buenos_Aires`: Otoño comienza
+  el 21 de marzo, Invierno el 21 de junio, Primavera el 21 de septiembre y Verano el
+  21 de diciembre. La elección manual vale hasta recargar. Invierno usa
   `snapped12-crown-v2`. La paleta cambia en 350 ms.
 - Las cinco secciones usan C · Floración a través de `section-reveal.ts` y sus máscaras
   compartidas. Cada hotspot rearma solo su destino antes del scroll. La navegación
@@ -620,9 +622,10 @@ ramas de escritorio nacen del margen derecho. El Footer usa papel y un separador
   `SeasonalBranch.astro` prepara la estación activa cerca del viewport,
   con respaldo de la última imagen válida. Consultar `design/seasonal-branches/`
   para el manifiesto de las ramas aprobadas. La ruta experimental sigue disponible en desarrollo.
-- Los cuatro efectos ambientales se montan solo en el Hero de escritorio y siguen
-  la estación activa. Se mantiene una sola capa con fundidos suaves, pausa fuera de
-  vista o con la pestaña oculta y desmontaje con movimiento reducido.
+- Los cuatro efectos ambientales se ejecutan una sola vez por cambio manual de estación
+  confirmado, en una capa fija de viewport disponible también en mobile. Conservan
+  la duración histórica y se desmontan al terminar o al ocultar la pestaña. Movimiento
+  reducido desactiva la capa. El viento independiente queda pendiente de evaluación.
 
 ---
 

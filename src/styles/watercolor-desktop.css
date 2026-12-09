@@ -25,7 +25,9 @@
     --paper-accent: var(--watercolor-accent);
     --board-width: min(78vw, max(22rem, calc((100svh - 94px) * 1.5)), 1400px);
     /* Leave room for the registered Spring landscape above the canonical board. */
-    --board-top: max(12px, calc(var(--board-width) * 0.028));
+    --board-top: calc(
+      max(12px, var(--board-width) * 0.028) + clamp(0px, (100svh - 400px) * 0.105, 24px)
+    );
     position: relative;
     display: block;
     min-block-size: max(100svh, 368px);
@@ -159,6 +161,8 @@
   }
 
   html[data-watercolor-navigation] .site-header {
+    --navbar-link-color: var(--watercolor-ink);
+    --navbar-emphasis-color: var(--watercolor-ink);
     position: fixed;
     inset: 0 0 auto;
     border-color: var(--watercolor-rule);
@@ -195,11 +199,8 @@
   }
 
   html[data-watercolor-navigation] .site-header__desktop-brand {
-    --link-resting-color: var(--watercolor-ink);
-    --link-hover-color: var(--watercolor-accent);
     display: block;
     width: fit-content;
-    color: var(--watercolor-ink);
     font-size: 1rem;
     font-weight: 600;
     white-space: nowrap;
@@ -210,10 +211,7 @@
   }
 
   html[data-watercolor-navigation] .site-header__navigation a {
-    --link-resting-color: var(--watercolor-ink);
-    --link-hover-color: var(--watercolor-accent);
     border-radius: 0;
-    color: var(--watercolor-ink);
     font-size: 0.875rem;
   }
 
@@ -221,22 +219,14 @@
     .site-header
     .site-header__navigation
     a.site-header__contact-link {
-    --link-resting-color: var(--watercolor-ink);
-    --link-hover-color: var(--watercolor-accent);
-    color: var(--link-text-color, var(--watercolor-ink));
     border: 0;
     padding-inline: 0.35rem;
     background: transparent;
   }
 
-  html[data-watercolor-navigation] .site-header__navigation a[aria-current='location'] {
-    text-decoration: underline;
-    text-decoration-color: var(--watercolor-accent);
-    text-underline-offset: 0.4em;
-    text-decoration-thickness: 1px;
-  }
-
-  html[data-watercolor-navigation] :is(.site-header, .watercolor-hero__season) :focus-visible {
+  html[data-watercolor-navigation]
+    :is(.site-header, .watercolor-hero__season)
+    button:focus-visible {
     outline-color: var(--watercolor-accent);
   }
 

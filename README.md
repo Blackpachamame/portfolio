@@ -113,16 +113,17 @@ referencia del tronco es **tree-base.webp** (sin pérdida). Para revisar Q95, ca
 importación en **src/data/watercolor.ts** por **tree-base-q95.webp** y reiniciá el servidor o
 recompilá. El build incorpora solo el tronco importado.
 
-El portfolio usa el papel claro `#fcf6f1`. En el Hero desde 1024 px hay pétalos rosados
-en Primavera, motas ocres y oliva en Verano, hojas cobrizas en Otoño y nieve de
-borde azul grisáceo en Invierno. Se reutilizan las partículas y trayectorias CSS
-del Hero botánico, adaptadas al papel. En Verano se conservan las motas y se retira
-el barrido luminoso.
+El portfolio usa el papel claro `#fcf6f1`. Al confirmar un cambio manual de estación
+se ejecuta una ráfaga en una capa fija para todo el viewport. Se recuperan las
+trayectorias CSS del Hero botánico y su duración original. Primavera usa pétalos
+rosados y malva, Otoño hojas cobrizas y Invierno copos azul grisáceo con centros blancos.
+Verano combina las seis motas con un barrido solar sobre el Hero y luz ámbar sobre
+las demás secciones. La luz se recorta en el borde del Hero para evitar superposiciones.
 
-El ambiente lee la estación que publica el controlador del árbol. Una sola capa
-sale y da paso a la siguiente con fundidos de 280 ms. Una reversión durante la
-salida recupera esa misma capa. Se pausa fuera del viewport o con la pestaña oculta.
-En mobile y con movimiento reducido las partículas no se montan.
+Cada ráfaga se desmonta al terminar. Un cambio nuevo, ocultar la pestaña o activar
+movimiento reducido retira el evento. En mobile se conservan las adaptaciones de
+densidad e intensidad y no se carga el árbol. El viento independiente queda pendiente
+de evaluación. Las trayectorias ya incluyen deriva lateral y giros.
 
 E2 incorpora la transición C · Escalonada del laboratorio. Canvas 2D sustituye temporalmente solo
 el follaje, el suelo y el paisaje. Cada capa dura 950 ms con un 42 % de solapamiento. Las tres capas
@@ -185,13 +186,13 @@ composición y al volver a móvil se liberan el tablero, las superficies y las c
 ### Navegación y revelado local
 
 Los cinco hotspots y los enlaces del navbar llevan a sus secciones mediante anclas HTML.
-En escritorio, el desplazamiento desde el árbol o con puntero tarda 680 ms. La
-rueda, el toque y las teclas de scroll cancelan el recorrido. El nombre del navbar
-devuelve al Hero por desplazamiento. Cada activación de un hotspot rearma solo su
-sección antes de empezar el desplazamiento y enfoca el destino al llegar. El
-scroll manual y el navbar conservan los grupos ya revelados. Al cancelar, la
-sección de destino vuelve a estar disponible sin máscaras. El navbar por teclado
-muestra el destino y enfoca su encabezado.
+En escritorio, los hotspots saltan directamente al destino y reproducen Floración.
+Las máscaras se preparan al abrir el portfolio. Si aún están pendientes o falta
+la rama de destino, el salto espera hasta 320 ms en el Hero. Ante fallos o demora
+de las máscaras el texto queda disponible. El destino recibe el foco al llegar.
+El navbar, el enlace de exploración y el regreso al Hero conservan el desplazamiento
+cancelable de 680 ms con puntero. El scroll manual y el navbar conservan los grupos
+ya revelados. El navbar por teclado muestra el destino de inmediato y enfoca su encabezado.
 Se conservan los enlaces directos, los clics modificados y el historial nativo.
 En mobile las anclas siguen el comportamiento del navegador y con movimiento reducido
 llegan inmediatamente.
@@ -199,6 +200,11 @@ llegan inmediatamente.
 La cortina de navegación se retiró de producción. Su código se conserva como referencia.
 El Canvas estacional del árbol, el calendario argentino y la transición cromática inmediata
 de 350 ms mantienen su comportamiento independiente del desplazamiento.
+
+La estación inicial se resuelve antes del primer pintado con el mes y día de
+`America/Argentina/Buenos_Aires`. El calendario austral convencional empieza Otoño el
+21 de marzo, Invierno el 21 de junio, Primavera el 21 de septiembre y Verano el 21 de
+diciembre. La elección manual se conserva hasta recargar.
 
 Para revisar la rama en desarrollo ejecutá `bun run dev`. Para revisar el build local ejecutá
 `bun run build` y luego `bun run preview`.

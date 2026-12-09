@@ -60,8 +60,19 @@ function readScene(board: HTMLElement) {
     });
   }
 
-  function applyLayer(id: Variable, visual: Visual) {
-    const image = images[id];
+  function applyLayer(id: Variable, visual: Visual, decoded?: HTMLImageElement) {
+    let image = images[id];
+    if (visual.visible && decoded && image !== decoded) {
+      // Mount the decoded node itself so the handoff never starts a new image selection.
+      decoded.className = image.className;
+      decoded.dataset.layer = id;
+      decoded.width = canonical.width;
+      decoded.height = canonical.height;
+      decoded.alt = '';
+      decoded.style.visibility = image.style.visibility;
+      image.replaceWith(decoded);
+      image = images[id] = decoded;
+    }
     const x = visual.x / canonical.width;
     const y = visual.y / canonical.height;
     image.style.setProperty('--layer-x', x * 100 + '%');
@@ -69,17 +80,14 @@ function readScene(board: HTMLElement) {
     image.style.setProperty('--layer-right', (x + visual.scale) * 100 + '%');
     image.style.setProperty('--layer-bottom', (y + visual.scale) * 100 + '%');
     image.style.setProperty('--layer-scale', visual.scale * 100 + '%');
-    if (visual.src && image.src !== visual.src) {
-      image.src = visual.src;
-      image.hidden = false;
-    } else if (!visual.src) {
-      image.hidden = true;
-      image.removeAttribute('src');
-    }
+    image.hidden = !visual.visible;
   }
 
-  function apply(frame: SeasonFrame) {
-    for (const id of layers) applyLayer(id, frame.layers[id]);
+  function apply(frame: SeasonFrame, assets?: Map<string, HTMLImageElement>) {
+    for (const id of layers) {
+      const visual = frame.layers[id];
+      applyLayer(id, visual, assets?.get(visual.src));
+    }
   }
 
   return { board, images, frames, apply, applyLayer };
@@ -125,11 +133,11 @@ export function mountSeasonState() {
           board: currentScene.board,
           images: currentScene.images,
           initial: currentScene.frames.get(state.confirmed)!,
-          apply(frame) {
-            if (scene === currentScene) currentScene.apply(frame);
+          apply(frame, assets) {
+            if (scene === currentScene) currentScene.apply(frame, assets);
           },
-          applyLayer(id, layer) {
-            if (scene === currentScene) currentScene.applyLayer(id, layer);
+          applyLayer(id, layer, image) {
+            if (scene === currentScene) currentScene.applyLayer(id, layer, image);
           },
           status,
         });

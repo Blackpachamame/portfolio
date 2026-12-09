@@ -253,17 +253,11 @@ html[data-season-color-interpolation] {
     --link-hover-progress: 100%;
   }
 
-  & :is(.site-header__brand, .project-link, .contact-details__email, .contact-details__links a) {
+  & :is(.project-link, .contact-details__email, .contact-details__links a) {
     --link-resting-color: var(--color-text);
   }
 
-  &
-    :is(
-      .site-header__navigation a,
-      .site-header__social a,
-      .project-link,
-      .contact-details__links a
-    ) {
+  & :is(.project-link, .contact-details__links a) {
     --link-hover-color: var(--color-accent-soft);
   }
 
@@ -273,17 +267,6 @@ html[data-season-color-interpolation] {
 
   & .skip-link:focus-visible {
     color: var(--color-canvas);
-  }
-
-  & .site-header__navigation a.site-header__contact-link {
-    --link-resting-color: var(--color-text);
-    color: var(--link-text-color);
-    border-color: color-mix(
-      in oklab,
-      var(--color-border),
-      var(--color-accent) var(--link-hover-progress)
-    );
-    background: color-mix(in oklab, transparent, var(--color-surface) var(--link-hover-progress));
   }
 
   & .project-link:is(a, a:hover) {

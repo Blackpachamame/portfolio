@@ -134,7 +134,8 @@ const seasons = (Object.keys(icons) as Season[]).map((value) => ({
 <script>
   import { isSeason, watercolorDesktopMedia } from '../../data/seasons';
   import { createSectionScroll } from '../../scripts/section-scroll';
-  import '../../scripts/watercolor/hero-ambient';
+  import { withSeasonAmbient } from '../../scripts/watercolor/hero-ambient';
+  import { prepareSectionReplay } from '../../scripts/watercolor/section-reveal';
   import { mountSeasonState } from '../../scripts/watercolor/season-state';
 
   function initializeSeasonDropdown() {
@@ -150,6 +151,7 @@ const seasons = (Object.keys(icons) as Season[]).map((value) => ({
     if (!options.length) return;
     const controller = mountSeasonState();
     if (!controller) return;
+    const chooseSeason = withSeasonAmbient(controller);
     const enabled = (option: HTMLLIElement) => {
       const value = option.dataset.seasonOption;
       return isSeason(value) && controller.canSelect(value);
@@ -247,11 +249,11 @@ const seasons = (Object.keys(icons) as Season[]).map((value) => ({
     const commitSelection = () => {
       const value = options[activeIndex]?.dataset.seasonOption;
       closeDropdown();
-      controller.choose(value);
+      chooseSeason(value);
     };
 
     selector.addEventListener('change', () => {
-      if (!controller.choose(selector.value)) updateSelection();
+      if (!chooseSeason(selector.value)) updateSelection();
     });
 
     const findByTyping = (key: string) => {
@@ -476,18 +478,23 @@ const seasons = (Object.keys(icons) as Season[]).map((value) => ({
       const hotspot = hero.contains(link) && link.matches('.watercolor-hero__anchor');
       if (target !== hero) {
         scrollingSection = target;
-        if (hotspot) target.dispatchEvent(new Event('paint:replay'));
-        else if (keyboard) target.dispatchEvent(new Event('paint:show'));
+        if (keyboard && !hotspot) target.dispatchEvent(new Event('paint:show'));
       }
-      sectionScroll.go(target, hash, keyboard && !hotspot, () => {
-        scrollingSection = undefined;
-        updateContext();
-        const focusTarget =
-          (keyboard && !hotspot) || target === hero
-            ? target.querySelector<HTMLElement>('h1, h2')
-            : target;
-        focusTarget?.focus({ preventScroll: true });
-      });
+      sectionScroll.go(
+        target,
+        hash,
+        hotspot || keyboard,
+        () => {
+          scrollingSection = undefined;
+          updateContext();
+          const focusTarget =
+            (keyboard && !hotspot) || target === hero
+              ? target.querySelector<HTMLElement>('h1, h2')
+              : target;
+          focusTarget?.focus({ preventScroll: true });
+        },
+        hotspot ? (signal) => prepareSectionReplay(target, signal) : undefined,
+      );
     });
   }
 </script>

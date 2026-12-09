@@ -3,10 +3,13 @@ const scrollingKeys = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'En
 
 export function createSectionScroll(cancelled: () => void) {
   let frame = 0;
+  let pending: AbortController | undefined;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
   function stop() {
-    if (!frame) return;
+    if (!frame && !pending) return;
+    pending?.abort();
+    pending = undefined;
     cancelAnimationFrame(frame);
     frame = 0;
     cancelled();
@@ -34,7 +37,30 @@ export function createSectionScroll(cancelled: () => void) {
     { capture: true },
   );
 
-  function go(target: HTMLElement, hash: string, immediate: boolean, onArrival: () => void) {
+  function go(
+    target: HTMLElement,
+    hash: string,
+    immediate: boolean,
+    onArrival: () => void,
+    prepare?: (signal: AbortSignal) => Promise<void> | void,
+  ) {
+    if (!prepare) {
+      move(target, hash, immediate, onArrival);
+      return;
+    }
+    const request = new AbortController();
+    pending = request;
+    const proceed = () => {
+      if (pending !== request) return;
+      pending = undefined;
+      move(target, hash, immediate, onArrival);
+    };
+    const ready = prepare(request.signal);
+    if (ready) void ready.then(proceed, proceed);
+    else proceed();
+  }
+
+  function move(target: HTMLElement, hash: string, immediate: boolean, onArrival: () => void) {
     const origin = window.scrollY;
     const arrive = () => {
       frame = 0;

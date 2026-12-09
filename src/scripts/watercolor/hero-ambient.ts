@@ -1,111 +1,98 @@
-import { isSeason, watercolorDesktopMedia, type Season } from '../../data/seasons';
+﻿import { isSeason, type Season } from '../../data/seasons';
+import type { mountSeasonState } from './season-state';
 
-const fadeDuration = 280;
+type SeasonController = NonNullable<ReturnType<typeof mountSeasonState>>;
 
-function mountHeroAmbient(hero: HTMLElement) {
-  const desktop = matchMedia(watercolorDesktopMedia);
+export function withSeasonAmbient(controller: SeasonController) {
+  const host = document.querySelector<HTMLElement>('[data-seasonal-ambient]');
+  const hero = document.querySelector<HTMLElement>('[data-watercolor-hero]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const root = document.documentElement;
-  let disconnect: (() => void) | undefined;
+  let pending: Season | undefined;
+  let removeEvent: (() => void) | undefined;
 
-  function connect() {
-    if (!desktop.matches || reduced.matches) {
-      disconnect?.();
-      return;
-    }
-    if (disconnect) return;
+  function play(season: Season) {
+    if (!host || reduced.matches || document.hidden) return;
+    const template = host.querySelector<HTMLTemplateElement>(
+      'template[data-ambient-season="' + season + '"]',
+    );
+    const layer = template?.content.firstElementChild?.cloneNode(true);
+    if (!(layer instanceof HTMLElement)) return;
 
-    let visible = false;
-    let fade = 0;
-    let current: { season: Season; layer: HTMLElement } | undefined;
+    removeEvent?.();
     const scope = new AbortController();
-    const { signal } = scope;
-
-    function stopFade() {
-      window.clearTimeout(fade);
-      fade = 0;
-      current?.layer.removeAttribute('data-ambient-leaving');
+    let frame = 0;
+    if (season === 'summer' && hero) {
+      const updateBoundary = () => {
+        frame = 0;
+        const edge = Math.max(0, Math.min(innerHeight, hero.getBoundingClientRect().bottom));
+        layer.style.setProperty('--ambient-hero-bottom', edge + 'px');
+      };
+      const scheduleBoundary = () => {
+        if (!frame) frame = requestAnimationFrame(updateBoundary);
+      };
+      updateBoundary();
+      window.addEventListener('scroll', scheduleBoundary, { passive: true, signal: scope.signal });
+      window.addEventListener('resize', scheduleBoundary, { signal: scope.signal });
     }
 
-    function removeLayer() {
-      stopFade();
-      current?.layer.remove();
-      current = undefined;
-    }
-
-    function sync() {
-      const host = hero.querySelector<HTMLElement>('[data-hero-ambient]');
-      const season = root.dataset.season;
-      if (!host || !isSeason(season)) {
-        removeLayer();
-        return;
-      }
-      if (current && current.layer.parentElement !== host) removeLayer();
-
-      const paused = !visible || document.hidden;
-      host.toggleAttribute('data-ambient-paused', paused);
-      if (current?.season === season) {
-        if (fade) stopFade();
-        return;
-      }
-      if (paused) {
-        removeLayer();
-        return;
-      }
-      if (current) {
-        if (!fade) {
-          current.layer.dataset.ambientLeaving = '';
-          fade = window.setTimeout(() => {
-            removeLayer();
-            sync();
-          }, fadeDuration);
-        }
-        return;
-      }
-
-      const template = host.querySelector<HTMLTemplateElement>(
-        `template[data-ambient-season="${season}"]`,
-      );
-      const layer = template?.content.firstElementChild?.cloneNode(true);
-      if (!(layer instanceof HTMLElement)) return;
-      layer.dataset.ambientEffect = season;
-      layer.style.setProperty('--ambient-fade-duration', fadeDuration + 'ms');
-      for (const [index, particle] of [...layer.children].entries()) {
-        if (!(particle instanceof HTMLElement)) continue;
-        const duration = (season === 'summer' ? 14 : 10) + ((index * 7) % 8);
-        const phase = (0.16 + index * 0.618) % 1;
-        particle.style.setProperty('--ambient-duration', duration + 's');
-        particle.style.setProperty('--ambient-delay', -duration * phase + 's');
-      }
-      host.append(layer);
-      current = { season, layer };
-    }
-
-    const intersection = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      sync();
-    });
-    intersection.observe(hero);
-    const changes = new MutationObserver(sync);
-    changes.observe(root, { attributes: true, attributeFilter: ['data-season'] });
-    changes.observe(hero, { childList: true });
-    document.addEventListener('visibilitychange', sync, { signal });
-
-    disconnect = () => {
+    layer.dataset.ambientEffect = season;
+    host.append(layer);
+    const finish = () => {
+      if (removeEvent !== finish) return;
+      removeEvent = undefined;
+      window.clearTimeout(timer);
+      cancelAnimationFrame(frame);
       scope.abort();
-      intersection.disconnect();
-      changes.disconnect();
-      removeLayer();
-      disconnect = undefined;
+      layer.remove();
     };
+    const timer = window.setTimeout(finish, 7200);
+    removeEvent = finish;
+    void Promise.allSettled(
+      layer.getAnimations({ subtree: true }).map((animation) => animation.finished),
+    ).then(finish);
   }
 
-  desktop.addEventListener('change', connect);
-  reduced.addEventListener('change', connect);
-  window.addEventListener('pagehide', () => disconnect?.());
-  window.addEventListener('pageshow', connect);
-  connect();
-}
+  function confirm() {
+    const state = controller.state();
+    if (state.phase !== 'idle' || !pending) return;
+    const requested = pending;
+    pending = undefined;
+    if (state.confirmed === requested) play(requested);
+  }
 
-const hero = document.querySelector<HTMLElement>('[data-watercolor-hero]');
-if (hero && 'IntersectionObserver' in window) mountHeroAmbient(hero);
+  function reset() {
+    pending = undefined;
+    removeEvent?.();
+  }
+
+  if (host) {
+    controller.subscribe(confirm);
+    window.addEventListener('pagehide', reset, { capture: true });
+    window.addEventListener(
+      'resize',
+      () => {
+        pending = undefined;
+      },
+      { capture: true },
+    );
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) reset();
+    });
+    reduced.addEventListener('change', reset);
+  }
+
+  return (value: unknown) => {
+    const before = controller.state();
+    if (!host || !isSeason(value) || !controller.canSelect(value) || value === before.destination)
+      return controller.choose(value);
+
+    pending = undefined;
+    if (!controller.choose(value)) return false;
+    removeEvent?.();
+    if (value !== before.confirmed && !document.hidden && !reduced.matches) {
+      pending = value;
+      confirm();
+    }
+    return true;
+  };
+}

@@ -1,5 +1,6 @@
 ---
 import socialPreview from '../assets/preview-portfolio.png';
+import SeasonalAmbient from '../components/decorative/SeasonalAmbient.astro';
 import { seasonCalendar } from '../data/seasons';
 import { siteInfo } from '../data/site';
 import '../styles/global.css';
@@ -22,11 +23,19 @@ const socialPreviewAlt = 'Portfolio de Marcos Travaglini, Frontend Developer';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline define:vars={{ seasonCalendar }}>
       const root = document.documentElement;
-      const month = new Intl.DateTimeFormat('en-US', {
+      const parts = new Intl.DateTimeFormat('en-US', {
         month: 'numeric',
+        day: 'numeric',
         timeZone: 'America/Argentina/Buenos_Aires',
-      }).format(new Date());
-      const season = seasonCalendar[Number(month) - 1];
+      }).formatToParts(new Date());
+      const month = Number(parts.find(({ type }) => type === 'month').value);
+      const day = Number(parts.find(({ type }) => type === 'day').value);
+      const date = month * 100 + day;
+      let season = seasonCalendar[seasonCalendar.length - 1][1];
+      for (const [start, next] of seasonCalendar) {
+        if (date < start) break;
+        season = next;
+      }
       window.portfolioSeasonInitial = season;
       root.dataset.season = season;
       if (
@@ -59,5 +68,6 @@ const socialPreviewAlt = 'Portfolio de Marcos Travaglini, Frontend Developer';
   <body>
     <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
     <slot />
+    <SeasonalAmbient />
   </body>
 </html>

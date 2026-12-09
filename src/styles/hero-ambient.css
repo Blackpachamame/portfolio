@@ -1,130 +1,138 @@
-.watercolor-hero__ambient {
+.seasonal-ambient {
+  position: fixed;
+  z-index: 4;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.seasonal-ambient:not(:has(> [data-ambient-effect])) {
   display: none;
 }
 
-@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
-  .watercolor-hero__ambient {
-    position: absolute;
-    z-index: 3;
-    inset: 0;
-    display: block;
-    overflow: clip;
-    container-type: size;
-    pointer-events: none;
-  }
+.seasonal-ambient:not(:has(> [data-ambient-effect])) {
+  display: none;
+}
 
-  .watercolor-hero__ambient > [data-ambient-effect] {
-    --petal-fall-unit: calc((100cqh + 2rem) / 25);
-    --leaf-fall-unit: calc((100cqh + 2rem) / 31);
-    --flake-fall-unit: calc((100cqh + 2rem) / 36);
+.seasonal-ambient > [data-ambient-effect] {
+  position: absolute;
+  inset: 0;
+  height: auto;
+}
 
-    opacity: 1;
-    transition: opacity var(--ambient-fade-duration) ease-in-out;
-  }
+.seasonal-ambient__sun {
+  position: absolute;
+  inset: 0;
+}
 
-  @starting-style {
-    .watercolor-hero__ambient > [data-ambient-effect] {
-      opacity: 0;
-    }
-  }
+.seasonal-ambient__sun--hero {
+  clip-path: inset(0 0 calc(100% - var(--ambient-hero-bottom, 0px)) 0);
+}
 
-  .watercolor-hero__ambient > [data-ambient-leaving] {
-    opacity: 0;
-  }
+.seasonal-ambient__sun--page {
+  clip-path: inset(var(--ambient-hero-bottom, 0px) 0 0);
+}
 
-  .watercolor-hero__ambient > [data-ambient-effect] > span {
-    animation-duration: var(--ambient-duration);
-    animation-delay: var(--ambient-delay);
-    animation-iteration-count: infinite;
-  }
+.seasonal-ambient .summer-light-motes__light,
+.seasonal-ambient .summer-light-motes__light::before {
+  --color-accent-soft: #e5ae63;
+  --color-title-gradient-end: #d9984c;
+  --color-accent-secondary: #c88a5a;
+}
 
-  .watercolor-hero__ambient[data-ambient-paused] > [data-ambient-effect] > span {
-    animation-play-state: paused;
-  }
+.seasonal-ambient .summer-light-motes__light--ambient {
+  --summer-ambient-light-peak: 0.27;
+  --summer-ambient-light-settle: 0.14;
+}
 
-  .watercolor-hero__ambient .spring-petal-drift__petal {
-    --petal-color: #bd7890;
-    scale: 0.83;
-  }
+.seasonal-ambient .spring-petal-drift__petal {
+  --petal-color: #bd7890;
+  scale: 0.83;
+}
 
-  .watercolor-hero__ambient .spring-petal-drift__petal:nth-child(3n) {
-    --petal-color: #a782a3;
-  }
+.seasonal-ambient .spring-petal-drift__petal:nth-child(3n) {
+  --petal-color: #a782a3;
+}
 
-  .watercolor-hero__ambient .spring-petal-drift__petal::after {
-    background: #784f63;
-  }
+.seasonal-ambient .spring-petal-drift__petal::after {
+  background: #784f63;
+}
 
-  .watercolor-hero__ambient .summer-light-motes__mote {
-    --mote-color: #a08045;
-    box-shadow: none;
-  }
+.seasonal-ambient .summer-light-motes__mote {
+  --mote-color: #9f692d;
+  box-shadow: none;
+  scale: 1.18;
+}
 
-  .watercolor-hero__ambient .summer-light-motes__mote:nth-child(3n) {
-    --mote-color: #7d8c56;
-  }
+.seasonal-ambient .summer-light-motes__mote:nth-child(3n) {
+  --mote-color: #896c35;
+}
 
-  .watercolor-hero__ambient .autumn-leaf-fall__leaf {
-    --leaf-color: #ad6e4a;
-    scale: 0.9;
-  }
+.seasonal-ambient .autumn-leaf-fall__leaf {
+  --leaf-color: #ad6e4a;
+  scale: 0.9;
+}
 
-  .watercolor-hero__ambient .autumn-leaf-fall__leaf:nth-child(3n + 1) {
-    --leaf-color: #a17d48;
-  }
+.seasonal-ambient .autumn-leaf-fall__leaf:nth-child(3n + 1) {
+  --leaf-color: #a17d48;
+}
 
-  .watercolor-hero__ambient .autumn-leaf-fall__leaf:nth-child(3n + 2) {
-    --leaf-color: #926653;
-  }
+.seasonal-ambient .autumn-leaf-fall__leaf:nth-child(3n + 2) {
+  --leaf-color: #926653;
+}
 
-  .watercolor-hero__ambient .autumn-leaf-fall__leaf::after {
-    background: #684b37;
-  }
+.seasonal-ambient .autumn-leaf-fall__leaf::after {
+  background: #684b37;
+}
 
-  .watercolor-hero__ambient .winter-snow__flake {
-    border: 1px solid #809bad;
-    background: #f7fafb;
-  }
+.seasonal-ambient .winter-snow__flake {
+  border: 1px solid #6f8da3;
+  scale: 1.28;
+  background: #f7fafb;
+}
 
-  .watercolor-hero__ambient .winter-snow__flake--far {
-    background: #90a9b8;
-  }
+.seasonal-ambient .winter-snow__flake--far {
+  background: #90a9b8;
+  scale: 1;
+}
 
-  .watercolor-hero__ambient .winter-snow__flake--near {
-    border: 0;
-    border-radius: 0;
-    background: #7894a8;
-    clip-path: polygon(
-      44% 0,
-      56% 0,
-      57% 37%,
-      88% 17%,
-      94% 26%,
-      63% 50%,
-      94% 74%,
-      88% 83%,
-      57% 63%,
-      56% 100%,
-      44% 100%,
-      43% 63%,
-      12% 83%,
-      6% 74%,
-      37% 50%,
-      6% 26%,
-      12% 17%,
-      43% 37%
-    );
-  }
+.seasonal-ambient .winter-snow__flake--near {
+  border: 0;
+  border-radius: 0;
+  background: #607f96;
+  scale: 1.33;
+  clip-path: polygon(
+    44% 0,
+    56% 0,
+    57% 37%,
+    88% 17%,
+    94% 26%,
+    63% 50%,
+    94% 74%,
+    88% 83%,
+    57% 63%,
+    56% 100%,
+    44% 100%,
+    43% 63%,
+    12% 83%,
+    6% 74%,
+    37% 50%,
+    6% 26%,
+    12% 17%,
+    43% 37%
+  );
+}
 
-  .watercolor-hero__ambient .winter-snow__flake--near::after {
-    position: absolute;
-    inset: 1px;
-    background: #f7fafb;
-    clip-path: inherit;
-    content: '';
-  }
+.seasonal-ambient .winter-snow__flake--near::after {
+  position: absolute;
+  inset: 1px;
+  background: #f7fafb;
+  clip-path: inherit;
+  content: '';
+}
 
-  .watercolor-hero__ambient .winter-snow__flake:nth-child(4n) {
-    display: none;
+@media (width < 64rem) {
+  .seasonal-ambient {
+    opacity: 0.8;
   }
 }

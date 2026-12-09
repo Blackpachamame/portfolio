@@ -59,6 +59,18 @@ const { sources, width, height, edge } = Astro.props;
       height: auto;
     }
   }
+
+  @media (prefers-reduced-motion: no-preference) {
+    seasonal-branch :global(img[data-branch-first]) {
+      transition: opacity 180ms ease-out;
+    }
+
+    @starting-style {
+      seasonal-branch :global(img[data-branch-first]) {
+        opacity: 0;
+      }
+    }
+  }
 </style>
 
 <script>
@@ -66,24 +78,28 @@ const { sources, width, height, edge } = Astro.props;
 
   class SeasonalBranch extends HTMLElement {
     private dispose?: () => void;
+    prepare?: () => Promise<void> | undefined;
 
     connectedCallback() {
       const root = document.documentElement;
       const desktop = matchMedia(watercolorDesktopMedia);
       let requested: string | undefined;
       let pending: HTMLImageElement | undefined;
+      let loading: Promise<void> | undefined;
       let nearby = false;
 
       const cancelPending = () => {
         pending?.removeAttribute('src');
         pending = undefined;
+        loading = undefined;
       };
 
-      const update = () => {
+      const update = (preparing = false) => {
         const season = root.dataset.season;
-        if (!nearby || !desktop.matches || !isSeason(season)) return;
+        if ((!nearby && !preparing) || !desktop.matches || !isSeason(season)) return;
         const url = this.dataset[season];
-        if (!url || requested === url) return;
+        if (!url) return;
+        if (requested === url) return loading;
         requested = url;
         cancelPending();
         const previous = this.querySelector('img');
@@ -94,24 +110,30 @@ const { sources, width, height, edge } = Astro.props;
         image.decoding = 'async';
         pending = image;
         image.src = url;
-        void image.decode().then(
+        loading = image.decode().then(
           () => {
             if (pending !== image) return;
             pending = undefined;
+            loading = undefined;
             if (!desktop.matches || root.dataset.season !== season) {
               requested = undefined;
               return;
             }
+            if (!previous) image.dataset.branchFirst = '';
             previous?.remove();
             this.append(image);
           },
           () => {
-            if (pending === image) pending = undefined;
+            if (pending !== image) return;
+            pending = undefined;
+            loading = undefined;
+            requested = undefined;
           },
         );
+        return loading;
       };
 
-      const seasonObserver = new MutationObserver(update);
+      const seasonObserver = new MutationObserver(() => update());
       const near = new IntersectionObserver(
         (entries) => {
           nearby = desktop.matches && !!entries.at(-1)?.isIntersecting;
@@ -139,7 +161,9 @@ const { sources, width, height, edge } = Astro.props;
 
       desktop.addEventListener('change', sync);
       sync();
+      this.prepare = () => update(true);
       this.dispose = () => {
+        this.prepare = undefined;
         desktop.removeEventListener('change', sync);
         reset();
       };

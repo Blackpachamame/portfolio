@@ -118,7 +118,7 @@ function createJob(
   b: SeasonFrame,
   changing: Variable[],
   assets: Map<string, HTMLImageElement>,
-  applyLayer: (id: Variable, v: Visual) => void,
+  applyLayer: (id: Variable, v: Visual, image?: HTMLImageElement) => void,
   arrivals: ArrivalCache,
 ) {
   const plan = planSeason(changing);
@@ -219,13 +219,15 @@ function createJob(
   function render(time: number) {
     for (const track of plan.tracks) {
       const { id } = track;
-      const p = clamp((time - track.start) / track.duration);
+      const p =
+        time >= track.start + track.duration ? 1 : clamp((time - track.start) / track.duration);
       if (p === 0 || p === 1) {
         if (staticAt.get(id) !== p) {
+          const visual = (p === 0 ? a : b).layers[id];
+          applyLayer(id, visual, assets.get(visual.src));
+          images[id].style.visibility = '';
           const surface = surfaces.get(id);
           if (surface) surface.surface.hidden = true;
-          images[id].style.visibility = '';
-          applyLayer(id, (p === 0 ? a : b).layers[id]);
           staticAt.set(id, p);
         }
         continue;
@@ -256,6 +258,7 @@ function createJob(
   return {
     a,
     b,
+    assets,
     plan,
     render,
     time: 0,
@@ -282,8 +285,8 @@ interface Hooks {
   board: HTMLElement;
   images: Record<Variable, HTMLImageElement>;
   initial: SeasonFrame;
-  apply: (frame: SeasonFrame) => void;
-  applyLayer: (id: Variable, layer: Visual) => void;
+  apply: (frame: SeasonFrame, assets?: Map<string, HTMLImageElement>) => void;
+  applyLayer: (id: Variable, layer: Visual, image?: HTMLImageElement) => void;
   status: (navigation: Navigation, message: string) => void;
 }
 
@@ -326,11 +329,11 @@ export function seasonController(hooks: Hooks) {
     phase = 'idle';
   }
 
-  function commit(frame: SeasonFrame, message: string) {
+  function commit(frame: SeasonFrame, message: string, assets = active?.assets) {
+    hooks.apply(frame, assets);
     halt();
     confirmed = requested = frame;
     cache.protect(visibleUrls(frame));
-    hooks.apply(frame);
     status(message);
   }
 
@@ -373,8 +376,8 @@ export function seasonController(hooks: Hooks) {
       return;
     }
     const token = ++revision;
+    hooks.apply(confirmed, active?.assets);
     halt();
-    hooks.apply(confirmed);
     if (destination.season === confirmed.season) {
       cache.protect(visibleUrls(confirmed));
       status('');
@@ -401,7 +404,7 @@ export function seasonController(hooks: Hooks) {
     }
     if (token !== revision) return;
     if (!animation || motion.matches || document.hidden) {
-      commit(destination, '');
+      commit(destination, '', new Map(incoming));
       return;
     }
     const previous = await outgoing;
@@ -413,7 +416,7 @@ export function seasonController(hooks: Hooks) {
     await palettePaint;
     if (token !== revision) return;
     if (motion.matches || document.hidden) {
-      commit(destination, '');
+      commit(destination, '', new Map(incoming));
       return;
     }
     try {
@@ -480,8 +483,8 @@ export function seasonController(hooks: Hooks) {
     dispose() {
       listeners.abort();
       revision++;
+      hooks.apply(confirmed, active?.assets);
       halt();
-      hooks.apply(confirmed);
       cache.clear();
       arrivals.clear();
     },
