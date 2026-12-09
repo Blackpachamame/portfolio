@@ -19,8 +19,8 @@ const { reference = false } = Astro.props;
   class="landing-section watercolor-section paint-profile"
   aria-labelledby="perfil-title"
   data-variant="C"
-  data-profile-reveal={reference ? undefined : ''}>
-  <div class="paint-profile__branch" data-paint="branch">
+  data-section-reveal={reference ? undefined : ''}>
+  <div class="watercolor-side-branch" data-paint="branch">
     <SeasonalBranch
       sources={{ spring, summer, autumn, winter }}
       width={598}
@@ -32,11 +32,11 @@ const { reference = false } = Astro.props;
     <div class="paint-profile__copy">
       <div class="paint-profile__intro">
         <div
-          class="paint-profile__wash paint-profile__wash--intro"
+          class="watercolor-wash watercolor-heading-wash"
           data-paint="pigment"
           aria-hidden="true">
         </div>
-        <header data-paint="title">
+        <header data-paint="title" data-paint-ink>
           <div class="watercolor-section__index"><p>{profileContent.eyebrow}</p></div>
           <h2 class="watercolor-section__heading" id="perfil-title" tabindex="-1">
             {profileContent.title}
@@ -45,18 +45,17 @@ const { reference = false } = Astro.props;
       </div>
       {
         profileContent.paragraphs.map((paragraph, index) => (
-          <p data-paint={index === 0 ? 'lead' : 'copy'}>{paragraph}</p>
+          <p data-paint-ink data-paint={index === 0 ? 'lead' : 'copy'}>
+            {paragraph}
+          </p>
         ))
       }
     </div>
     <div class="paint-profile__facts">
-      <div
-        class="paint-profile__wash paint-profile__wash--facts"
-        data-paint="wash"
-        aria-hidden="true">
+      <div class="watercolor-wash paint-profile__wash--facts" data-paint="wash" aria-hidden="true">
       </div>
-      <div class="paint-profile__brush" data-paint="rule" aria-hidden="true"></div>
-      <dl data-paint="details">
+      <div class="watercolor-brush" data-paint="rule" aria-hidden="true"></div>
+      <dl data-paint="details" data-paint-ink>
         {
           profileDetails.map(({ label, value, supportingText }) => (
             <div>
@@ -74,5 +73,5 @@ const { reference = false } = Astro.props;
 </section>
 
 <script>
-  import '../../scripts/watercolor/profile-reveal';
+  import '../../scripts/watercolor/section-reveal';
 </script>

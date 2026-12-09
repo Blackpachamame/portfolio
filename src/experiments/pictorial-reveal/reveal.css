@@ -70,11 +70,11 @@ html .paint-controls a {
       #000 calc(var(--profile-lines-front) - var(--ink-feather)),
       transparent var(--profile-lines-front)
     );
-    animation-name: profile-paint-lines;
+    animation-name: section-paint-lines;
   }
 }
 
-@keyframes profile-paint-lines {
+@keyframes section-paint-lines {
   from {
     --profile-lines-front: 0%;
     filter: blur(0.8px);

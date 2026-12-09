@@ -1,53 +1,13 @@
 .contact-section {
-  --section-space: clamp(4rem, 8vw, 6.5rem);
-  position: relative;
-  background:
-    linear-gradient(to top right, var(--color-environment-tint), var(--color-environment-base)),
-    var(--color-canvas);
+  --section-branch-width: min(34vw, 26rem);
+  --section-space: clamp(3.5rem, 6vw, 5rem);
+  border-block-end: 0;
 }
 
-.contact-section::before {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline: 0;
-  height: 0.125rem;
-  background: var(--color-accent-soft);
-  content: '';
-}
-
-.contact-section__inner {
+.contact-section__content {
   display: grid;
-  gap: clamp(2.75rem, 7vw, 5rem);
-}
-
-.contact-section__heading {
-  min-width: 0;
-}
-
-.contact-section__index {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-block-end: 1rem;
-}
-
-.contact-section__index p {
-  flex: 0 0 auto;
-  margin-block-end: 0;
-  color: var(--color-accent-soft);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.075em;
-  text-transform: uppercase;
-}
-
-.contact-section__heading h2 {
-  max-width: 20ch;
-  margin-block-end: 1.5rem;
-  font-size: clamp(2.1rem, 8vw, 4.25rem);
-  font-weight: 600;
-  letter-spacing: 0;
-  line-height: 1.02;
+  gap: clamp(1.75rem, 5vw, 3.75rem);
+  margin-block-start: clamp(1.5rem, 4vw, 3rem);
 }
 
 .contact-section__introduction {
@@ -65,8 +25,6 @@
   display: grid;
   min-width: 0;
   margin: 0;
-  padding-block-start: 1.5rem;
-  border-block-start: 0;
 }
 
 .contact-details__address {
@@ -111,8 +69,10 @@
 }
 
 .contact-details__email {
-  display: inline-block;
+  display: inline-flex;
+  min-height: 2.75rem;
   max-width: 100%;
+  align-items: center;
   color: var(--color-text);
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -156,21 +116,13 @@
 }
 
 @media (min-width: 48rem) {
-  .contact-section__inner {
+  .contact-section__content {
     grid-template-columns: minmax(0, 1.25fr) minmax(17.25rem, 0.75fr);
     align-items: start;
   }
 
-  .contact-section__heading h2 {
-    font-size: clamp(2.5rem, 5vw, 4.25rem);
-  }
-
   .contact-section__primary-action {
     width: fit-content;
-  }
-
-  .contact-details {
-    padding-block-start: 0;
   }
 }
 

@@ -1,19 +1,38 @@
 ---
+import autumn from '../../assets/watercolor/sections/experiencia-autumn.webp?url';
+import spring from '../../assets/watercolor/sections/experiencia-spring.webp?url';
+import summer from '../../assets/watercolor/sections/experiencia-summer.webp?url';
+import winter from '../../assets/watercolor/sections/experiencia-winter.webp?url';
+import SeasonalBranch from '../decorative/SeasonalBranch.astro';
+import '../../styles/section-reveal.css';
 import { experiences } from '../../data/experience';
 ---
 
 <section
   id="experiencia"
-  class="experience-section landing-section"
-  aria-labelledby="experiencia-title">
+  class="experience-section watercolor-section landing-section"
+  aria-labelledby="experiencia-title"
+  data-variant="C"
+  data-section-reveal>
+  <div class="watercolor-side-branch" data-paint="branch">
+    <SeasonalBranch
+      sources={{ spring, summer, autumn, winter }}
+      width={620}
+      height={272}
+      edge="end"
+    />
+  </div>
   <div class="container">
-    <header class="experience-section__heading">
-      <div class="experience-section__index">
-        <p>02 — Experiencia</p>
-        <span aria-hidden="true"></span>
+    <div class="experience-section__heading">
+      <div class="watercolor-wash watercolor-heading-wash" data-paint="pigment" aria-hidden="true">
       </div>
-      <h2 id="experiencia-title">Experiencia práctica construyendo frontend en equipo.</h2>
-    </header>
+      <header data-paint="title" data-paint-ink>
+        <div class="watercolor-section__index"><p>02 — Experiencia</p></div>
+        <h2 class="watercolor-section__heading" id="experiencia-title" tabindex="-1">
+          Experiencia práctica construyendo frontend en equipo.
+        </h2>
+      </header>
+    </div>
 
     <ol class="experience-list" role="list">
       {
@@ -27,8 +46,9 @@ import { experiences } from '../../data/experience';
                 'experience-list__item--brief': experience.type === 'Proyecto puntual',
               },
             ]}>
+            <div class="watercolor-brush" data-paint="entry-separator" aria-hidden="true" />
             <article class="experience-entry">
-              <dl class="experience-entry__meta">
+              <dl class="experience-entry__meta" data-paint="entry-meta" data-paint-ink>
                 <div class="experience-entry__period">
                   <dt>Período</dt>
                   <dd>{experience.period}</dd>
@@ -43,7 +63,7 @@ import { experiences } from '../../data/experience';
                 </div>
               </dl>
 
-              <div class="experience-entry__content">
+              <div class="experience-entry__content" data-paint="entry-body" data-paint-ink>
                 <header class="experience-entry__header">
                   <p class="experience-entry__role">{experience.role}</p>
                   <h3>{experience.organization}</h3>
@@ -82,3 +102,7 @@ import { experiences } from '../../data/experience';
     </ol>
   </div>
 </section>
+
+<script>
+  import '../../scripts/watercolor/section-reveal';
+</script>

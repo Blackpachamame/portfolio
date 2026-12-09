@@ -600,23 +600,29 @@ No definir toda la dirección visual en una tarea de arquitectura o contenido.
 
 El diseño debe implementarse sección por sección.
 
-El Hero de escritorio, su navbar contextual y Perfil usan papel claro. Experiencia, Proyectos,
-Stack y Contacto conservan el tratamiento oscuro. No implementar
-un selector claro/oscuro ni variantes basadas en `prefers-color-scheme`.
+El portfolio usa papel claro #FCF6F1, Manrope, textos oscuros y las cuatro paletas
+estacionales. Los encabezados se alinean al margen izquierdo del contenido y las
+ramas de escritorio nacen del margen derecho. El Footer usa papel y un separador discreto.
 
-- Desde 1024 px, el Hero interactivo usa el árbol canónico y cinco hotspots. Perfil usa
-  scroll cancelable y revelado local. Las otras cuatro secciones conservan la navegación
-  pictórica de ida y regreso. El navbar contextual aparece al entrar en las secciones.
-- En mobile se conserva el Hero convencional con Descargar CV y el navbar habitual. El
-  cambio estacional actualiza la paleta sin cargar arte de acuarela ni iniciar Canvas.
+- Desde 1024 px, el Hero interactivo usa el árbol canónico y cinco hotspots. Los hotspots
+  y enlaces del navbar comparten scroll cancelable de 680 ms y revelado local. El nombre
+  del navbar regresa al Hero. El navbar contextual aparece al entrar en las secciones.
+  La cortina de navegación se retiró de producción y su implementación queda como referencia.
+- Por debajo de 1024 px se conserva el Hero convencional con Descargar CV y el navbar habitual.
+  El cambio estacional actualiza la paleta sin cargar el árbol ni las ramas laterales,
+  inicializar Canvas o requerir revelado pictórico.
 - El selector compartido ofrece Primavera, Verano, Otoño e Invierno. Se inicializa por el
   calendario argentino y la elección manual vale hasta recargar. Invierno usa
-  `snapped12-crown-v2`.
-- Los efectos ambientales siguen desactivados.
-- I0 e I1 están aprobadas. Perfil usa su rama aprobada a la derecha y la variante elegida
-  C · Floración. La ruta experimental sigue disponible en desarrollo. La integración en
-  las demás secciones queda pendiente de revisión visual. Consultar el README y
-  `design/seasonal-branches/` antes de modificar esta dirección.
+  `snapped12-crown-v2`. La paleta cambia en 350 ms.
+- Las cinco secciones usan C · Floración a través de `section-reveal.ts` y sus máscaras
+  compartidas. Cada hotspot rearma solo su destino antes del scroll. La navegación
+  convencional conserva lo ya revelado y una cancelación limpia las máscaras pendientes.
+  `SeasonalBranch.astro` prepara la estación activa cerca del viewport,
+  con respaldo de la última imagen válida. Consultar `design/seasonal-branches/`
+  para el manifiesto de las ramas aprobadas. La ruta experimental sigue disponible en desarrollo.
+- Los cuatro efectos ambientales se montan solo en el Hero de escritorio y siguen
+  la estación activa. Se mantiene una sola capa con fundidos suaves, pausa fuera de
+  vista o con la pestaña oculta y desmontaje con movimiento reducido.
 
 ---
 

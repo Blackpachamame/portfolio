@@ -55,3 +55,131 @@
   letter-spacing: -0.045em;
   line-height: 1.06;
 }
+
+.watercolor-wash {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.watercolor-wash::before {
+  position: absolute;
+  inset: 0;
+  background: var(--watercolor-section-accent);
+  mask: var(--paper-wash) center / 100% 100% no-repeat;
+  content: '';
+}
+
+.watercolor-heading-wash {
+  --paper-wash: url('../assets/watercolor/reveal/paper-wash.webp');
+  inset: -2.25rem 5% -1.4rem -2.25rem;
+  opacity: 0.125;
+}
+
+.watercolor-brush {
+  display: flex;
+  align-items: center;
+  block-size: 7px;
+  color: var(--watercolor-section-accent);
+}
+
+.watercolor-brush::before {
+  flex: 1;
+  block-size: 5px;
+  background: linear-gradient(93deg, currentColor 15%, transparent);
+  mask: url('../assets/watercolor/reveal/brush-grain.webp') center / 100% 100% no-repeat;
+  content: '';
+}
+
+.watercolor-side-branch {
+  display: none;
+  pointer-events: none;
+}
+
+.watercolor-section--paper {
+  position: relative;
+}
+
+:is(.watercolor-section--paper, .site-header, .hero.watercolor-hero) {
+  /* Components still using the original UI tokens get light equivalents on paper. */
+  --paper-ui-canvas: var(--watercolor-paper);
+  --paper-ui-border: var(--watercolor-section-rule, #d4cbc2);
+  --paper-ui-surface: color-mix(
+    in srgb,
+    var(--watercolor-section-surface) 48%,
+    var(--watercolor-paper)
+  );
+}
+
+.watercolor-section--paper {
+  --color-canvas: var(--paper-ui-canvas);
+  --color-surface: var(--paper-ui-surface);
+  --color-surface-raised: var(--watercolor-section-surface);
+  --color-border: var(--paper-ui-border);
+  --color-text: var(--watercolor-ink);
+  --color-text-secondary: var(--watercolor-ink-secondary);
+  --color-text-muted: var(--watercolor-ink-secondary);
+  --color-accent: var(--watercolor-section-accent);
+  --color-accent-soft: var(--watercolor-section-accent);
+  --color-accent-secondary: var(--watercolor-section-accent);
+}
+
+.watercolor-branch-heading {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  max-inline-size: 39rem;
+  gap: 1.15rem;
+}
+
+.watercolor-branch-heading .watercolor-brush {
+  inline-size: min(100%, 22rem);
+}
+
+@media (width < 64rem) {
+  :is(.site-header, .hero.watercolor-hero) {
+    --color-canvas: var(--paper-ui-canvas);
+    --color-surface: var(--paper-ui-surface);
+    --color-surface-raised: var(--watercolor-section-surface);
+    --color-border: var(--paper-ui-border);
+    --color-text: var(--watercolor-ink);
+    --color-text-secondary: var(--watercolor-ink-secondary);
+    --color-text-muted: var(--watercolor-ink-secondary);
+    --color-accent: var(--watercolor-section-accent);
+    --color-accent-soft: var(--watercolor-section-accent);
+    --color-accent-secondary: var(--watercolor-section-accent);
+    --color-title-gradient-start: var(--watercolor-ink);
+    --color-title-gradient-end: var(--watercolor-section-accent);
+    --color-environment-tint: var(--paper-ui-surface);
+    --color-environment-base: var(--watercolor-paper);
+  }
+
+  .hero.watercolor-hero {
+    --paper-ink: var(--watercolor-ink);
+  }
+}
+
+@media (min-width: 64rem) {
+  .watercolor-branch-heading {
+    max-inline-size: min(57%, 39rem);
+  }
+
+  .watercolor-side-branch {
+    --watercolor-branch-width: 100%;
+    position: absolute;
+    inset-block-start: clamp(1.5rem, 5vh, 3.5rem);
+    inset-inline-end: 0;
+    display: block;
+    inline-size: var(--section-branch-width, min(36vw, 32rem));
+    aspect-ratio: var(--section-branch-ratio, 598 / 362);
+    scale: -1 1;
+  }
+
+  .watercolor-side-branch seasonal-branch {
+    mask-image: linear-gradient(#000 85%, transparent);
+  }
+
+  .watercolor-side-branch--right {
+    scale: none;
+  }
+}

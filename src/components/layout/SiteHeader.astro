@@ -134,6 +134,7 @@ const seasons = (Object.keys(icons) as Season[]).map((value) => ({
 <script>
   import { isSeason, watercolorDesktopMedia } from '../../data/seasons';
   import { createSectionScroll } from '../../scripts/section-scroll';
+  import '../../scripts/watercolor/hero-ambient';
   import { mountSeasonState } from '../../scripts/watercolor/season-state';
 
   function initializeSeasonDropdown() {
@@ -358,7 +359,7 @@ const seasons = (Object.keys(icons) as Season[]).map((value) => ({
     controller.subscribe(updateSelection);
     updateSelection();
     control.hidden = false;
-    return { control, trigger, closeDropdown, controller };
+    return { control, trigger, closeDropdown };
   }
 
   const dropdown = initializeSeasonDropdown();
@@ -375,7 +376,7 @@ const seasons = (Object.keys(icons) as Season[]).map((value) => ({
   const heroSeason = hero?.querySelector('[data-hero-season]');
   const headerSeason = dropdown?.control.parentElement;
   if (dropdown && hero && header && heroSeason && headerSeason) {
-    const { control, trigger, closeDropdown, controller } = dropdown;
+    const { control, trigger, closeDropdown } = dropdown;
     const desktop = matchMedia(watercolorDesktopMedia);
     const links = [...header.querySelectorAll<HTMLAnchorElement>('.site-header__nav a')];
     const sections = links.map((link) => document.getElementById(link.hash.slice(1)));
@@ -383,8 +384,8 @@ const seasons = (Object.keys(icons) as Season[]).map((value) => ({
     const headerAfter = control.nextElementSibling;
     let frame = 0;
     let activeSection = -1;
-    let lastHotspot: string | undefined;
-    const localProfile = sections.find((section) => section?.hasAttribute('data-profile-reveal'));
+    const localSections = new Set(document.querySelectorAll<HTMLElement>('[data-section-reveal]'));
+    for (const section of localSections) section.tabIndex = -1;
 
     const updateContext = () => {
       const wide = desktop.matches;
@@ -425,7 +426,6 @@ const seasons = (Object.keys(icons) as Season[]).map((value) => ({
         links[active]?.setAttribute('aria-current', 'location');
         activeSection = active;
       }
-      if (localProfile && sections[active] === localProfile) lastHotspot = undefined;
     };
 
     updateContext();
@@ -447,16 +447,12 @@ const seasons = (Object.keys(icons) as Season[]).map((value) => ({
       { passive: true },
     );
 
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const showProfile = () => localProfile?.dispatchEvent(new Event('paint:show'));
-    const sectionScroll = localProfile && createSectionScroll(showProfile);
-    let activeTrip: AbortController | undefined;
-    const findHotspot = (hash: string) =>
-      [...hero.querySelectorAll<HTMLAnchorElement>('.watercolor-hero__anchor')].find(
-        (anchor) => anchor.hash === hash,
-      );
-
-    document.addEventListener('click', async (event) => {
+    let scrollingSection: HTMLElement | undefined;
+    const sectionScroll = createSectionScroll(() => {
+      scrollingSection?.dispatchEvent(new Event('paint:show'));
+      scrollingSection = undefined;
+    });
+    document.addEventListener('click', (event) => {
       if (
         event.defaultPrevented ||
         event.button !== 0 ||
@@ -468,157 +464,30 @@ const seasons = (Object.keys(icons) as Season[]).map((value) => ({
       )
         return;
       const link = event.target.closest<HTMLAnchorElement>('a[href^="#"]');
-      if (!link || link.target || link.hasAttribute('download')) return;
-      sectionScroll?.stop();
-      if (activeTrip) {
-        event.preventDefault();
-        return;
-      }
-      const hash = link.hash;
+      if (!link || link.target || link.hasAttribute('download') || !desktop.matches) return;
+      const { hash } = link;
       const target = document.getElementById(hash.slice(1));
-      const toProfile = !!localProfile && target === localProfile;
-      const fromProfile =
-        !!localProfile &&
-        hash === '#inicio' &&
-        (sections[activeSection] === localProfile || location.hash === '#perfil');
-      if (sectionScroll && target && (toProfile || fromProfile)) {
-        lastHotspot = undefined;
-        if (!desktop.matches) return;
-        event.preventDefault();
-        closeDropdown();
-        const keyboard = event.detail === 0;
-        if (keyboard && toProfile) showProfile();
-        sectionScroll.go(target, hash, keyboard, () => {
-          updateContext();
-          if (keyboard) target.querySelector<HTMLElement>('h1, h2')?.focus({ preventScroll: true });
-        });
-        return;
-      }
-      if (!desktop.matches || reduced.matches || !hero.querySelector('[data-watercolor-stage]'))
-        return;
+      if (!target || (target !== hero && !localSections.has(target))) return;
 
-      const outward = hero.contains(link) && link.matches('.watercolor-hero__anchor');
-      const returning =
-        hash === '#inicio' && link.matches('.site-header__desktop-brand') && !!lastHotspot;
-      if ((!outward && !returning) || !target) return;
       event.preventDefault();
-      if (controller.state().phase !== 'idle') return;
-
-      const previousFocus = document.activeElement;
-      const trip = new AbortController();
-      const { signal } = trip;
-      activeTrip = trip;
+      sectionScroll.stop();
       closeDropdown();
-      trigger.disabled = true;
-      controller.setNavigationLocked(true);
-      const regions = [
-        ...document.querySelectorAll<HTMLElement>('main, .site-header__inner, .site-footer'),
-      ].map((node) => ({ node, inert: node.inert }));
-      for (const { node } of regions) node.inert = true;
-      let arrived = false;
-      let expectedScroll = window.scrollY;
-
-      const land = (covered: boolean) => {
-        if (arrived) return;
-        arrived = true;
-        if (outward && covered) lastHotspot = hash;
-        if (location.hash !== hash) {
-          try {
-            history.pushState(null, '', hash);
-          } catch {
-            location.hash = hash;
-          }
-        }
-        target.scrollIntoView({ block: 'start', behavior: 'instant' });
-        expectedScroll = window.scrollY;
-        updateContext();
-      };
-      const finish = () => {
-        if (activeTrip !== trip) return;
-        activeTrip = undefined;
-        for (const { node, inert } of regions) node.inert = inert;
-        trigger.disabled = false;
-        controller.setNavigationLocked(false);
-        if (signal.reason === 'direct') land(false);
-        if (arrived && signal.reason !== 'history' && signal.reason !== 'hidden') {
-          const focus = returning
-            ? (lastHotspot && findHotspot(lastHotspot)) || title
-            : (target.querySelector<HTMLElement>('h2') ?? target);
-          if (focus && !focus.matches('a[href], [tabindex]')) {
-            focus.tabIndex = -1;
-            focus.addEventListener('blur', () => focus.removeAttribute('tabindex'), { once: true });
-          }
-          focus?.focus({ preventScroll: true });
-        } else if (signal.reason === 'escape' && previousFocus instanceof HTMLElement) {
-          previousFocus.focus({ preventScroll: true });
-        }
-      };
-
-      const preventScroll = (input: Event) => input.preventDefault();
-      window.addEventListener('wheel', preventScroll, { passive: false, signal });
-      window.addEventListener('touchmove', preventScroll, { passive: false, signal });
-      window.addEventListener(
-        'scroll',
-        () => {
-          if (Math.abs(window.scrollY - expectedScroll) > 1) {
-            window.scrollTo({ top: expectedScroll, behavior: 'instant' });
-          }
-        },
-        { signal },
-      );
-      window.addEventListener(
-        'keydown',
-        (input) => {
-          if (input.key === 'Escape') {
-            input.preventDefault();
-            input.stopImmediatePropagation();
-            trip.abort('escape');
-          } else if (
-            !input.ctrlKey &&
-            !input.metaKey &&
-            [' ', 'PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown'].includes(input.key)
-          ) {
-            input.preventDefault();
-          }
-        },
-        { capture: true, signal },
-      );
-      window.addEventListener('resize', () => trip.abort('direct'), { signal });
-      desktop.addEventListener('change', () => trip.abort('direct'), { signal });
-      reduced.addEventListener('change', () => trip.abort('direct'), { signal });
-      window.addEventListener('popstate', () => trip.abort('history'), { signal });
-      window.addEventListener(
-        'hashchange',
-        () => {
-          if (location.hash !== hash || !arrived) trip.abort('history');
-        },
-        { signal },
-      );
-      window.addEventListener('pagehide', () => trip.abort('hidden'), { signal });
-      document.addEventListener(
-        'visibilitychange',
-        () => {
-          if (document.hidden) trip.abort('hidden');
-        },
-        { signal },
-      );
-      signal.addEventListener('abort', finish, { once: true });
-      try {
-        const { travel } = await import('../../scripts/watercolor/pictorial-navigation');
-        if (!signal.aborted) {
-          await travel(
-            link,
-            returning,
-            () => land(true),
-            () => (lastHotspot ? findHotspot(lastHotspot) : undefined),
-            signal,
-          );
-        }
-      } catch {
-        if (!signal.aborted) land(false);
-      } finally {
-        trip.abort();
+      const keyboard = event.detail === 0;
+      const hotspot = hero.contains(link) && link.matches('.watercolor-hero__anchor');
+      if (target !== hero) {
+        scrollingSection = target;
+        if (hotspot) target.dispatchEvent(new Event('paint:replay'));
+        else if (keyboard) target.dispatchEvent(new Event('paint:show'));
       }
+      sectionScroll.go(target, hash, keyboard && !hotspot, () => {
+        scrollingSection = undefined;
+        updateContext();
+        const focusTarget =
+          (keyboard && !hotspot) || target === hero
+            ? target.querySelector<HTMLElement>('h1, h2')
+            : target;
+        focusTarget?.focus({ preventScroll: true });
+      });
     });
   }
 </script>

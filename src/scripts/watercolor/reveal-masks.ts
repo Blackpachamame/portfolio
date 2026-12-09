@@ -12,6 +12,13 @@ export const rhythm = {
   wash: [260, 800],
   rule: [355, 790],
   details: [430, 780],
+  'entry-separator': [0, 740],
+  'entry-meta': [0, 820],
+  'entry-body': [120, 820],
+  'project-image': [0, 780],
+  'project-copy': [90, 750],
+  'stack-group': [45, 760],
+  'contact-details': [120, 760],
 } as const;
 
 export async function prepareMasks() {

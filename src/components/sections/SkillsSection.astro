@@ -1,43 +1,59 @@
 ---
+import autumn from '../../assets/watercolor/sections/stack-autumn.webp?url';
+import spring from '../../assets/watercolor/sections/stack-spring.webp?url';
+import summer from '../../assets/watercolor/sections/stack-summer.webp?url';
+import winter from '../../assets/watercolor/sections/stack-winter.webp?url';
+import WatercolorSectionHeading from './WatercolorSectionHeading.astro';
 import { skillGroups } from '../../data/skills';
 ---
 
-<section id="stack" class="stack-section landing-section" aria-labelledby="stack-title">
+<section
+  id="stack"
+  class="stack-section watercolor-section watercolor-section--paper landing-section"
+  aria-labelledby="stack-title"
+  data-variant="C"
+  data-section-reveal>
   <div class="stack-section__inner container">
-    <header class="stack-section__heading">
-      <div class="stack-section__index">
-        <p>04 — Stack</p>
-        <span aria-hidden="true"></span>
-      </div>
-      <h2 id="stack-title">
-        Tecnologías que utilizo para construir y mantener productos frontend.
-      </h2>
-      <p class="stack-section__introduction">
+    <WatercolorSectionHeading
+      id="stack-title"
+      label="04 — Stack"
+      title="Tecnologías que utilizo para construir y mantener productos frontend."
+      sources={{ spring, summer, autumn, winter }}
+      width={732}
+      height={290}>
+      <p class="stack-section__introduction" data-paint="lead" data-paint-ink>
         Mi base está en React y TypeScript, con experiencia en estado, integración, testing y mobile
         según el producto.
       </p>
-    </header>
+    </WatercolorSectionHeading>
 
     <div class="stack-groups">
       {
         skillGroups.map((group, index) => (
           <article class:list={['stack-group', `stack-group--${index + 1}`]}>
-            <header class="stack-group__header">
-              <p class="stack-group__number" aria-hidden="true">
-                {String(index + 1).padStart(2, '0')}
-              </p>
-              <div>
-                <h3>{group.title}</h3>
-                <p>{group.description}</p>
-              </div>
-            </header>
-            <ul class="stack-group__technologies" role="list">
-              {group.skills.map((skill) => (
-                <li class:list={{ 'stack-group__technology--featured': skill.featured }}>
-                  {skill.name}
-                </li>
-              ))}
-            </ul>
+            <div
+              class="watercolor-brush stack-group__rule"
+              data-paint="entry-separator"
+              aria-hidden="true"
+            />
+            <div data-paint="stack-group" data-paint-ink>
+              <header class="stack-group__header">
+                <p class="stack-group__number" aria-hidden="true">
+                  {String(index + 1).padStart(2, '0')}
+                </p>
+                <div>
+                  <h3>{group.title}</h3>
+                  <p>{group.description}</p>
+                </div>
+              </header>
+              <ul class="stack-group__technologies" role="list">
+                {group.skills.map((skill) => (
+                  <li class:list={{ 'stack-group__technology--featured': skill.featured }}>
+                    {skill.name}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </article>
         ))
       }

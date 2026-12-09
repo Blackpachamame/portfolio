@@ -117,7 +117,7 @@ function setup(profile: HTMLElement, panel: HTMLElement) {
   }
 
   profile.addEventListener('animationend', (event) => {
-    if (!event.animationName.startsWith('profile-paint-') || !(event.target instanceof HTMLElement))
+    if (!event.animationName.startsWith('section-paint-') || !(event.target instanceof HTMLElement))
       return;
     const timer = active.get(event.target);
     if (timer === undefined) return;

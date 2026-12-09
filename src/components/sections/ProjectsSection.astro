@@ -1,4 +1,9 @@
 ---
+import autumn from '../../assets/watercolor/sections/proyectos-autumn.webp?url';
+import spring from '../../assets/watercolor/sections/proyectos-spring.webp?url';
+import summer from '../../assets/watercolor/sections/proyectos-summer.webp?url';
+import winter from '../../assets/watercolor/sections/proyectos-winter.webp?url';
+import WatercolorSectionHeading from './WatercolorSectionHeading.astro';
 import { Image } from 'astro:assets';
 import { projects } from '../../data/projects';
 
@@ -6,30 +11,38 @@ const featuredProjects = projects.filter((project) => project.level === 'Destaca
 const secondaryProjects = projects.filter((project) => project.level === 'Secundario');
 ---
 
-<section id="proyectos" class="projects-section landing-section" aria-labelledby="proyectos-title">
+<section
+  id="proyectos"
+  class="projects-section watercolor-section watercolor-section--paper landing-section"
+  aria-labelledby="proyectos-title"
+  data-variant="C"
+  data-section-reveal>
   <div class="projects-section__inner container">
-    <header class="projects-section__heading">
-      <div class="projects-section__index">
-        <p>03 — Proyectos</p>
-        <span aria-hidden="true"></span>
-      </div>
-      <a class="projects-section__return" href="#inicio">Volver al árbol</a>
-      <h2 id="proyectos-title" tabindex="-1">
-        Productos donde trabajé sobre problemas reales de frontend.
-      </h2>
-      <p class="projects-section__introduction">
+    <WatercolorSectionHeading
+      id="proyectos-title"
+      label="03 — Proyectos"
+      title="Productos donde trabajé sobre problemas reales de frontend."
+      sources={{ spring, summer, autumn, winter }}
+      width={710}
+      height={420}>
+      <p class="projects-section__introduction" data-paint="lead" data-paint-ink>
         Dos productos en equipo, una propuesta individual evaluada en un torneo y un proyecto
         personal mobile: integraciones frontend, estado y datos, entrega de una landing e
         interacción nativa.
       </p>
-    </header>
+    </WatercolorSectionHeading>
 
     <div class="project-features">
       {
         featuredProjects.map((project, index) => (
           <article
             class:list={['project-feature', { 'project-feature--reverse': index % 2 !== 0 }]}>
-            <div class="project-feature__content">
+            <div
+              class="watercolor-brush project-feature__rule"
+              data-paint="entry-separator"
+              aria-hidden="true"
+            />
+            <div class="project-feature__content" data-paint="project-copy" data-paint-ink>
               <header class="project-feature__header">
                 <div class="project-feature__eyebrow">
                   <p class="project-feature__index">{String(index + 1).padStart(2, '0')}</p>
@@ -78,6 +91,7 @@ const secondaryProjects = projects.filter((project) => project.level === 'Secund
 
             <div class="project-feature__media project-media">
               <Image
+                data-paint="project-image"
                 src={project.image}
                 alt={project.imageAlt}
                 widths={[640, 960, 1280]}
@@ -92,8 +106,11 @@ const secondaryProjects = projects.filter((project) => project.level === 'Secund
 
     <section class="projects-secondary" aria-labelledby="otros-proyectos-title">
       <header class="projects-secondary__heading">
-        <p>Selección complementaria</p>
-        <h3 id="otros-proyectos-title">Otros proyectos</h3>
+        <div class="watercolor-brush" data-paint="entry-separator" aria-hidden="true"></div>
+        <div data-paint="title" data-paint-ink>
+          <p>Selección complementaria</p>
+          <h3 id="otros-proyectos-title">Otros proyectos</h3>
+        </div>
       </header>
 
       <div class="projects-secondary__grid">
@@ -102,6 +119,7 @@ const secondaryProjects = projects.filter((project) => project.level === 'Secund
             <article class="project-secondary">
               <div class="project-secondary__media project-media">
                 <Image
+                  data-paint="project-image"
                   src={project.image}
                   alt={project.imageAlt}
                   widths={[480, 720, 960]}
@@ -110,7 +128,7 @@ const secondaryProjects = projects.filter((project) => project.level === 'Secund
                 />
               </div>
 
-              <div class="project-secondary__content">
+              <div class="project-secondary__content" data-paint="project-copy" data-paint-ink>
                 <header class="project-secondary__header">
                   <p class="project-secondary__meta">
                     <span>{project.category}</span>

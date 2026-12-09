@@ -12,9 +12,10 @@ formas de contacto. Prioriza claridad, responsive, accesibilidad, rendimiento y 
 El contenido está separado de la presentación mediante datos tipados, componentes Astro y estilos
 globales.
 
-La identidad visual combina acuarela sobre papel claro en el Hero de escritorio y en Perfil,
-con tratamiento editorial oscuro en las demás secciones. En mobile, el Hero convencional
-conserva la identidad y la paleta estacionales.
+La identidad visual combina acuarela sobre papel claro #FCF6F1, tipografía Manrope, tinta
+oscura y acentos estacionales. Las cinco secciones usan encabezados editoriales y ramas
+estacionales en el margen derecho desde 1024 px. En mobile y tablet, el Hero convencional
+y el navbar comparten la paleta de papel y las secciones mantienen la lectura vertical.
 
 ## Stack
 
@@ -112,8 +113,16 @@ referencia del tronco es **tree-base.webp** (sin pérdida). Para revisar Q95, ca
 importación en **src/data/watercolor.ts** por **tree-base-q95.webp** y reiniciá el servidor o
 recompilá. El build incorpora solo el tronco importado.
 
-El Hero de escritorio, el navbar contextual y Perfil usan el papel claro `#fcf6f1`. Los efectos
-ambientales se conservan en el código y están desactivados.
+El portfolio usa el papel claro `#fcf6f1`. En el Hero desde 1024 px hay pétalos rosados
+en Primavera, motas ocres y oliva en Verano, hojas cobrizas en Otoño y nieve de
+borde azul grisáceo en Invierno. Se reutilizan las partículas y trayectorias CSS
+del Hero botánico, adaptadas al papel. En Verano se conservan las motas y se retira
+el barrido luminoso.
+
+El ambiente lee la estación que publica el controlador del árbol. Una sola capa
+sale y da paso a la siguiente con fundidos de 280 ms. Una reversión durante la
+salida recupera esa misma capa. Se pausa fuera del viewport o con la pestaña oculta.
+En mobile y con movimiento reducido las partículas no se montan.
 
 E2 incorpora la transición C · Escalonada del laboratorio. Canvas 2D sustituye temporalmente solo
 el follaje, el suelo y el paisaje. Cada capa dura 950 ms con un 42 % de solapamiento. Las tres capas
@@ -173,29 +182,23 @@ estaciones y aplica solo la paleta. El tablero se mantiene en una plantilla iner
 Al cruzar el límite se conserva la estación seleccionada: al entrar en escritorio se monta su
 composición y al volver a móvil se liberan el tablero, las superficies y las cachés.
 
-### Navegación pictórica en escritorio
+### Navegación y revelado local
 
-Los hotspots de Experiencia, Proyectos, Stack y Contacto usan la expansión de los
-experimentos 01–04 del laboratorio. La misma
-máscara retira el pigmento para revelar la sección. El nombre del navbar recupera el Hero
-con la contracción de la variante A, hacia la posición actual del hotspot de origen.
+Los cinco hotspots y los enlaces del navbar llevan a sus secciones mediante anclas HTML.
+En escritorio, el desplazamiento desde el árbol o con puntero tarda 680 ms. La
+rueda, el toque y las teclas de scroll cancelan el recorrido. El nombre del navbar
+devuelve al Hero por desplazamiento. Cada activación de un hotspot rearma solo su
+sección antes de empezar el desplazamiento y enfoca el destino al llegar. El
+scroll manual y el navbar conservan los grupos ya revelados. Al cancelar, la
+sección de destino vuelve a estar disponible sin máscaras. El navbar por teclado
+muestra el destino y enfoca su encabezado.
+Se conservan los enlaces directos, los clics modificados y el historial nativo.
+En mobile las anclas siguen el comportamiento del navegador y con movimiento reducido
+llegan inmediatamente.
 
-| Recorrido       | Cobertura | Revelado |
-| --------------- | --------- | -------- |
-| Árbol → sección | 800 ms    | 550 ms   |
-| Sección → árbol | 650 ms    | 650 ms   |
-
-Los tiempos excluyen la preparación y el fotograma de cobertura opaca en el que cambia el
-scroll. Se usa el campo procedural de hasta 420 px, semilla 34 (35 al contraer), irregularidad
-0,62, suavidad 0,46 y grano 0,72. El pigmento de cada estación se mezcla con el papel al 28 %
-en la ida y al 16 % en el regreso.
-
-Los enlaces siguen siendo anclas HTML. Atrás y Adelante conservan el comportamiento normal
-del navegador. Escape cancela la transición y un cambio de tamaño completa el destino por
-la ruta directa. En móvil o con movimiento reducido, las anclas se recorren directamente.
-
-El hotspot y el enlace del navbar de Perfil usan un scroll cancelable de 680 ms en
-escritorio. El regreso desde Perfil usa scroll y descarta cualquier origen pictórico anterior.
+La cortina de navegación se retiró de producción. Su código se conserva como referencia.
+El Canvas estacional del árbol, el calendario argentino y la transición cromática inmediata
+de 350 ms mantienen su comportamiento independiente del desplazamiento.
 
 Para revisar la rama en desarrollo ejecutá `bun run dev`. Para revisar el build local ejecutá
 `bun run build` y luego `bun run preview`.
@@ -211,20 +214,37 @@ Para revisar la rama en desarrollo ejecutá `bun run dev`. Para revisar el build
   [Recursos y generación](design/seasonal-branches/README.md)
 - **I2 · Perfil sobre papel.** Numeración, título y párrafos comparten margen izquierdo.
   La rama nace del margen derecho desde 1024 px y los detalles ocupan el ancho inferior.
-- **I3 · Floración elegida para Perfil.** En escritorio cada grupo se revela una vez al
-  entrar en pantalla. El pigmento crece desde varios centros antes de la tinta. Los bloques
+- **I3 · Floración elegida para Perfil.** Con el scroll convencional, cada grupo se revela
+  una vez al entrar en pantalla. El pigmento crece desde varios centros antes de la tinta. Los bloques
   que ya están a la vista al abrir un enlace directo se mantienen legibles. Mobile usa el
-  estado estático. La validación visual de la integración precede a cualquier ampliación.
+  estado estático.
+- **I4 · Experiencia.** Encabezado con aguada y rama derecha. Cada entrada conserva los
+  metadatos a la izquierda y el contenido a la derecha en escritorio.
+- **I5 · Proyectos.** Los destacados alternan captura y texto. Los secundarios mantienen
+  una cuadrícula de tarjetas ligeras con los enlaces de demo y código existentes.
+- **I6 · Stack.** Se mantienen las categorías y etiquetas de tecnologías, con énfasis en
+  el stack principal. Cada categoría se revela como una unidad.
+- **I7 · Contacto y Footer.** Encabezado con rama, llamada a escribir y datos en dos
+  columnas cuando hay espacio. El cierre usa papel y un separador fino.
+- **I8 · Revisión integral aprobada.** Las cinco secciones comparten papel, tintas, superficies
+  y acentos estacionales.
 
-El sistema compartido combina la paleta de `theme.css` con la clase `.watercolor-section`.
-El acento y la superficie heredan la transición general de 350 ms en la raíz. El papel, la
-tipografía y el espaciado se aplican localmente a Perfil.
+`theme.css` y `.watercolor-section` comparten papel y tintas. El acento y la superficie
+heredan la transición de 350 ms en la raíz. `WatercolorSectionHeading.astro` reúne
+numeración, aguada, separador y rama en las tres secciones nuevas. `section-reveal.ts`,
+`section-reveal.css` y `reveal-masks.ts` usan C · Floración para pigmentos, ramas y capturas,
+y barrido de tinta para textos. Las secciones declaran `data-section-reveal` y sus grupos
+`data-paint`. Cada grupo termina con su evento de animación o su temporizador individual.
+Los grupos animados de contenido de Experiencia, Proyectos, Stack y Contacto tienen
+un máximo compartido de dos. Los demás se muestran directamente al entrar en pantalla.
+En mobile, con movimiento reducido o si fallan las máscaras, el contenido queda visible.
 
 `SeasonalBranch.astro` recibe cuatro URL y una geometría común. En escritorio empieza a preparar
 la variante activa cuando la ilustración se acerca al viewport. Observa la estación publicada
 por el controlador en `data-season` y cambia de imagen una vez decodificada. Si la carga falla,
-conserva la última variante visible. Los cuatro WebP se importan como URL con los bytes de I1.
-En mobile el componente queda inactivo. Sin JavaScript, el contenido sigue disponible y
+conserva la última variante visible. Si una rama está lejos del viewport, la actualización
+queda pendiente hasta que vuelva a acercarse. Los WebP de cada sección conservan los bytes de I1.
+Por debajo de 1024 px las cinco ramas quedan inactivas y el Hero conserva su versión sin árbol ni Canvas. Sin JavaScript, el contenido sigue disponible y
 la rama de escritorio usa Primavera como respaldo.
 
 ### Prueba de revelado pictórico en desarrollo

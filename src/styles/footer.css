@@ -1,8 +1,8 @@
 .site-footer {
   padding-block: 1.5rem;
-  border-block-start: 0;
-  color: var(--color-text-muted);
-  background: var(--color-surface);
+  border-block-start: 1px solid var(--watercolor-section-rule);
+  color: var(--watercolor-ink-secondary);
+  background: var(--watercolor-paper);
 }
 
 .site-footer__inner {
@@ -22,14 +22,14 @@
 }
 
 .site-footer__identity span:first-child {
-  color: var(--color-text);
+  color: var(--watercolor-ink);
   font-weight: 700;
 }
 
 .site-footer__identity span:last-child,
 .site-footer__build,
 .site-footer__year {
-  color: var(--color-text-muted);
+  color: var(--watercolor-ink-secondary);
 }
 
 .site-footer__identity span:last-child {

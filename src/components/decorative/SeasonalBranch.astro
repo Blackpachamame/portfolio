@@ -72,6 +72,7 @@ const { sources, width, height, edge } = Astro.props;
       const desktop = matchMedia(watercolorDesktopMedia);
       let requested: string | undefined;
       let pending: HTMLImageElement | undefined;
+      let nearby = false;
 
       const cancelPending = () => {
         pending?.removeAttribute('src');
@@ -80,7 +81,7 @@ const { sources, width, height, edge } = Astro.props;
 
       const update = () => {
         const season = root.dataset.season;
-        if (!desktop.matches || !isSeason(season)) return;
+        if (!nearby || !desktop.matches || !isSeason(season)) return;
         const url = this.dataset[season];
         if (!url || requested === url) return;
         requested = url;
@@ -95,8 +96,12 @@ const { sources, width, height, edge } = Astro.props;
         image.src = url;
         void image.decode().then(
           () => {
-            if (pending !== image || !desktop.matches || root.dataset.season !== season) return;
+            if (pending !== image) return;
             pending = undefined;
+            if (!desktop.matches || root.dataset.season !== season) {
+              requested = undefined;
+              return;
+            }
             previous?.remove();
             this.append(image);
           },
@@ -109,10 +114,8 @@ const { sources, width, height, edge } = Astro.props;
       const seasonObserver = new MutationObserver(update);
       const near = new IntersectionObserver(
         (entries) => {
-          if (!desktop.matches || !entries.some((entry) => entry.isIntersecting)) return;
-          near.disconnect();
-          seasonObserver.observe(root, { attributes: true, attributeFilter: ['data-season'] });
-          update();
+          nearby = desktop.matches && !!entries.at(-1)?.isIntersecting;
+          if (nearby) update();
         },
         { rootMargin: '600px 0px' },
       );
@@ -121,13 +124,17 @@ const { sources, width, height, edge } = Astro.props;
         near.disconnect();
         seasonObserver.disconnect();
         cancelPending();
+        nearby = false;
         requested = undefined;
         this.querySelector('img')?.remove();
       };
 
       const sync = () => {
         reset();
-        if (desktop.matches) near.observe(this);
+        if (desktop.matches) {
+          seasonObserver.observe(root, { attributes: true, attributeFilter: ['data-season'] });
+          near.observe(this);
+        }
       };
 
       desktop.addEventListener('change', sync);

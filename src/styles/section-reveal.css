@@ -1,12 +1,11 @@
-@property --profile-paint-progress {
+@property --section-paint-progress {
   syntax: '<percentage>';
   inherits: false;
   initial-value: 100%;
 }
 
 /* Extend the mask past the glyph ink while keeping the line boxes fixed. */
-.paint-profile
-  :is([data-paint='title'], [data-paint='lead'], [data-paint='copy'], [data-paint='details']) {
+.watercolor-section [data-paint-ink] {
   --glyph-bleed: 0.5rem;
   padding-block: var(--glyph-bleed);
   margin-block: calc(-1 * var(--glyph-bleed));
@@ -22,19 +21,19 @@
   [data-paint-ready] [data-paint-state='playing'] {
     --paint-sweep: linear-gradient(
       90deg,
-      #000 calc(var(--profile-paint-progress) * 1.32 - 24%),
-      transparent calc(var(--profile-paint-progress) * 1.32 + 12%)
+      #000 calc(var(--section-paint-progress) * 1.32 - 24%),
+      transparent calc(var(--section-paint-progress) * 1.32 + 12%)
     );
     mask-image: url('../assets/watercolor/reveal/ink-edge.webp'), var(--paint-sweep);
     mask-position:
-      calc(100% - var(--profile-paint-progress)) center,
+      calc(100% - var(--section-paint-progress)) center,
       center;
     mask-size:
       390% 100%,
       100% 100%;
     mask-repeat: no-repeat;
     mask-composite: intersect;
-    animation: profile-paint-in var(--paint-duration) cubic-bezier(0.28, 0.12, 0.24, 1)
+    animation: section-paint-in var(--paint-duration) cubic-bezier(0.28, 0.12, 0.24, 1)
       var(--paint-delay) both;
   }
 
@@ -43,10 +42,12 @@
       [data-paint='pigment'],
       [data-paint='branch'],
       [data-paint='wash'],
-      [data-paint='rule']
+      [data-paint='rule'],
+      [data-paint='entry-separator'],
+      [data-paint='project-image']
     )[data-paint-state='playing'] {
     mask-image: url('../assets/watercolor/reveal/bloom-frames.webp');
-    mask-position: center var(--profile-paint-progress);
+    mask-position: center var(--section-paint-progress);
     mask-size: 100% 4800%;
     animation-timing-function: steps(47, end);
   }
@@ -56,12 +57,12 @@
   }
 }
 
-@keyframes profile-paint-in {
+@keyframes section-paint-in {
   from {
-    --profile-paint-progress: 0%;
+    --section-paint-progress: 0%;
   }
 
   to {
-    --profile-paint-progress: 100%;
+    --section-paint-progress: 100%;
   }
 }

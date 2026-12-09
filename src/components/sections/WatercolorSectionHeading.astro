@@ -1,0 +1,32 @@
+---
+import type { Season } from '../../data/seasons';
+import SeasonalBranch from '../decorative/SeasonalBranch.astro';
+
+interface Props {
+  id: string;
+  label: string;
+  title: string;
+  sources: Record<Season, string>;
+  width: number;
+  height: number;
+}
+
+const { id, label, title, sources, width, height } = Astro.props;
+---
+
+<div
+  class="watercolor-side-branch watercolor-side-branch--right"
+  style={{ '--section-branch-ratio': width + ' / ' + height }}
+  data-paint="branch">
+  <SeasonalBranch {sources} {width} {height} edge="end" />
+</div>
+<header class="watercolor-branch-heading">
+  <div class="watercolor-wash watercolor-heading-wash" data-paint="pigment" aria-hidden="true">
+  </div>
+  <div data-paint="title" data-paint-ink>
+    <div class="watercolor-section__index"><p>{label}</p></div>
+    <h2 class="watercolor-section__heading" {id} tabindex="-1">{title}</h2>
+  </div>
+  <slot />
+  <div class="watercolor-brush" data-paint="rule" aria-hidden="true"></div>
+</header>
